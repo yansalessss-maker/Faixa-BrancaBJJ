@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="theme-color" content="#0d1b2e">
+<title>Faixa Branca v35</title>
+<meta name="claude:search" content="Jogo 3D de luta de jiu-jitsu contra o computador, com tela de carregamento, lobby com quatro lutadores, posições, finalizações e disputa por tempo de toque.">
+<style>
+:root{color-scheme:dark;--bg:#0d1b2e;--fg:#f4f6fa;--panel:#172a45;--accent:#f2b632;--ok:#3fbf6f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 15%,#1b3556 0%,var(--bg) 68%);color:var(--fg);font:15px system-ui,sans-serif}
+button{transition:transform .14s ease,background .14s ease,border-color .14s ease,box-shadow .14s ease;box-shadow:0 3px 10px #0003}button:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 5px 14px #0005}button:active{transform:translateY(1px)}.tela{backdrop-filter:saturate(1.08)}#baixo .fila{max-width:min(720px,96vw)}#baixo p{border:1px solid #ffffff18;box-shadow:0 8px 24px #0003}
+canvas{display:block;position:absolute;inset:0}
+.tela{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:var(--bg);text-align:center;overflow:auto}
+[hidden]{display:none!important}
+h1{font-size:28px}
+.faixa{position:relative;width:min(380px,90%);height:70px;background:#fff;color:#14213d;display:flex;align-items:center;padding-left:28px;font-weight:900;font-size:24px;border-radius:4px;box-shadow:inset 0 8px 0 #e6e6e6,inset 0 -8px 0 #e6e6e6}
+.faixa i{position:absolute;right:26px;top:-8px;bottom:-8px;width:64px;background:#111;border-radius:3px}
+.no{width:200px;height:50px;border-top:24px solid #fff;border-radius:50%;margin-top:-10px}
+.barra{width:min(300px,80%);height:12px;background:var(--panel);border-radius:6px;overflow:hidden;position:relative}
+.barra b{display:block;height:100%;width:0;background:var(--accent)}
+button{font:600 15px system-ui;color:var(--fg);background:var(--panel);border:2px solid #35507a;border-radius:8px;padding:10px 14px;cursor:pointer}
+button:disabled{opacity:.35}
+button.sel,button.go{border-color:var(--accent)}
+button.go{background:var(--accent);color:#14213d}
+.fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#hud{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;gap:12px;justify-content:space-between;padding:10px;text-shadow:0 1px 3px #000}
+#hud div{flex:1}#hud div:last-child{text-align:right}
+#hud .barra{width:100%;height:8px;margin-top:4px}
+#baixo{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#nome{position:absolute;top:18%;width:100%;text-align:center;z-index:2;font-size:30px;font-weight:900;color:var(--accent);text-shadow:0 2px 6px #000;pointer-events:none}
+#mira{width:min(320px,90%);height:22px}
+#mira:before{content:"";position:absolute;left:calc(50% - var(--z,30%)/2);width:var(--z,30%);height:100%;background:var(--ok)}
+#mira b{position:absolute;width:6px;background:#fff}
+#lobby{background:linear-gradient(transparent 55%,#0d1b2e);justify-content:space-between}#baixo p{background:var(--panel);padding:10px 14px;border-radius:8px;max-width:520px;max-height:40vh;overflow:auto;white-space:pre-line}input[type=color]{width:60px;height:36px}
+#load{background:repeating-linear-gradient(90deg,transparent 0 79px,#ffffff0a 79px 80px),repeating-linear-gradient(transparent 0 79px,#ffffff0a 79px 80px),radial-gradient(circle at 50% 40%,#22406b,#0d1b2e 70%)}
+#load h1{font-size:clamp(30px,9vw,54px);font-weight:900;font-style:italic}
+#cinto{position:relative;width:min(420px,92%);height:54px;background:#ffffff26;border-radius:5px;overflow:hidden;box-shadow:0 10px 24px #0008}
+#cinto b{display:block;height:100%;width:0;background:#fff;transition:background-color .25s}
+#cinto:after{content:"";position:absolute;inset:8px 0;border-block:2px dashed #0004}
+#cinto i{position:absolute;right:22px;top:0;bottom:0;width:70px;background:#111;z-index:1;border-inline:3px solid #fff5}
+#dica{min-height:3em;max-width:340px;opacity:.85}
+#storyClock{position:fixed;z-index:8;top:12px;left:12px;right:12px;display:none;justify-content:space-between;pointer-events:none;text-shadow:0 2px 5px #000;font-weight:700}
+#storyClock .clockCard{background:#10233bd9;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;backdrop-filter:blur(8px);min-width:130px}
+#storyClock small{display:block;font-size:11px;opacity:.78;font-weight:500}
+#storyClock #clockRight{text-align:right;margin-left:auto}
+#baixo.storyControls{bottom:12px;left:12px;right:auto;width:auto;align-items:flex-start;padding:0}
+#baixo.storyControls>button{min-width:88px;background:#10233beF;border-color:#ffffff55}
+#baixo.storyControls p{max-width:min(520px,90vw)}
+#baixo.dojoPanel{left:50%;right:auto;transform:translateX(-50%);width:min(980px,96vw);bottom:14px;align-items:stretch;padding:0 8px;gap:9px}
+#baixo.dojoPanel>p{max-width:none;width:100%;text-align:center;margin:0 auto}
+#baixo.dojoPanel .fila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;max-width:980px;justify-content:stretch}
+#baixo.dojoPanel .fila button{min-width:0;width:100%;min-height:48px;white-space:normal;line-height:1.2;padding:10px 8px}
+#baixo.dojoPanel .fila button:disabled{opacity:.38;filter:grayscale(.8);cursor:not-allowed;border-style:dashed}
+@media(max-width:620px){#baixo.dojoPanel{width:100%;bottom:6px;padding:0 6px}#baixo.dojoPanel .fila{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#baixo.dojoPanel .fila button{font-size:12px;min-height:42px;padding:8px 5px}#baixo.dojoPanel>p{font-size:12px;padding:7px}}
+#nightFade{position:fixed;inset:0;z-index:1;pointer-events:none;background:#07152c;opacity:0;transition:opacity 1.2s}
+@media(max-width:600px){#storyClock{top:7px;left:7px;right:7px}#storyClock .clockCard{padding:6px 9px;min-width:112px;font-size:13px}}
+
+
+#timingTrainer{position:fixed;z-index:45;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,94vw);padding:15px 17px;background:#10233bf2;border:1px solid #ffffff42;border-radius:16px;box-shadow:0 12px 40px #0009;text-align:center;backdrop-filter:blur(10px)}
+#timingTrainer h2{font-size:20px;margin-bottom:5px}#timingTrainer p{margin:5px 0 10px;color:#dce7f5}#timingTrainer .timingBar{height:24px;position:relative;border-radius:8px;background:linear-gradient(90deg,#777 0 39%,#777 39% 100%);border:2px solid #aab4c2;overflow:hidden;margin:12px 0 9px;cursor:pointer}
+#timingTrainer .timingGreen{position:absolute;left:30%;width:40%;top:0;bottom:0;background:#24b85a;box-shadow:0 0 13px #24b85a99}
+#timingTrainer .timingMarker{position:absolute;top:-2px;bottom:-2px;left:0;width:7px;background:#fff;box-shadow:0 0 8px #fff;transform:translateX(-50%)}
+#timingTrainer .timingActions{display:flex;justify-content:center;gap:9px;align-items:center;flex-wrap:wrap}#timingTrainer .timingCount{font-weight:800;color:#8df0a9}#timingTrainer .timingHint{font-size:12px;opacity:.8}
+@media(max-width:600px){#timingTrainer{bottom:8px;padding:12px}#timingTrainer h2{font-size:17px}}
+#lobby{background:linear-gradient(transparent 38%,#081222f2 78%)!important}#lobby::before{content:'FAIXA BRANCA';font:italic 900 clamp(30px,8vw,52px) system-ui;letter-spacing:3px;text-shadow:0 4px 0 #0006,0 0 24px #f2b63288}
+#lobby .fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));width:min(680px,100%);gap:10px}#lobby .fila>*{min-height:52px;border-radius:14px;background:linear-gradient(160deg,#25406b,#13243f);border:1px solid #ffffff38;text-transform:uppercase;font-weight:800}#lobby .fila>:first-child{background:linear-gradient(160deg,#ffd76a,#e59a12);color:#14213d}
+#arv{position:fixed;inset:0;z-index:55;background:#0a1324;display:flex;flex-direction:column}#arv header,#arv footer{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px;background:#13243f}#arv .rola{flex:1;overflow:auto}#arv svg{width:100%;min-width:640px;max-width:1000px;display:block;margin:auto}
+#correr{position:fixed;right:10px;bottom:12px;z-index:30;display:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{touch-action:manipulation}.tela{justify-content:safe center}
+.saves{display:grid;gap:8px;width:min(360px,100%)}.saves button{min-height:52px;text-align:left}
+#joy{position:fixed;left:18px;bottom:calc(70px + env(safe-area-inset-bottom,0px));width:124px;height:124px;border-radius:50%;background:#0d1b2e99;border:2px solid #fff6;z-index:30;touch-action:none}
+#joy i{position:absolute;left:37px;top:37px;width:46px;height:46px;border-radius:50%;background:#fff;pointer-events:none}
+#joy[hidden]{display:none}
+#lobby .fila[id]>*{background:linear-gradient(160deg,#25406b,#13243f);color:#fff;border:2px solid #ffffff38}
+#lobby .fila[id]>.sel{background:#ffd76a;color:#14213d;border-color:#fff}
+</style></head><body>
+<div id="load" class="tela">
+ <h1>FAIXA BRANCA</h1>
+ <div id="cinto"><b id="prog"></b><i></i></div>
+ <p id="grau" aria-live="polite">Faixa branca, 0%</p>
+ <p id="dica">Respire: sem fôlego, nem o melhor golpe sai.</p>
+ <button id="comecar" class="go" disabled>Carregando…</button>
+</div>
+<div id="lobby" class="tela" hidden></div>
+<div id="hud" hidden></div><div id="nome"></div><div id="baixo"></div><div id="storyClock"><div class="clockCard" id="dateLeft"></div><div class="clockCard" id="clockRight"></div></div><div id="nightFade"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ===== PAÍS E IDIOMA (v22) =====
+const PAISES={ar:['Argentina','Argentina'],bo:['Bolívia','Bolivia'],br:['Brasil','Brasil'],cl:['Chile','Chile'],co:['Colômbia','Colombia'],ec:['Equador','Ecuador'],gy:['Guiana','Guyana'],py:['Paraguai','Paraguay'],pe:['Peru','Perú'],sr:['Suriname','Surinam'],uy:['Uruguai','Uruguay'],ve:['Venezuela','Venezuela']};
+const idiomaDe=c=>['br','gy','sr',null,''].includes(c)?'pt':'es';
+let pais=null;try{pais=localStorage.getItem('fb_pais')}catch(e){}
+const IDIOMA=idiomaDe(pais);
+const original=el=>el.firstChild&&el.firstChild._pt||el.textContent;
+// pares "português|espanhol"
+const DIC=`Respire: sem fôlego, nem o melhor golpe sai.|Respira: sin aire, ni el mejor golpe sale.
+Aperte “Agora!” com o marcador no verde.|Toca “¡Ahora!” con el marcador en el verde.
+Errou a passagem? A próxima tentativa fica mais fácil.|¿Fallaste el pase? El próximo intento será más fácil.
+Oss! Bora pro tatame.|¡Oss! Vamos al tatami.
+Carregando…|Cargando…
+Começar|Empezar
+Modo carreira|Modo carrera
+Luta rápida|Lucha rápida
+Customizar|Personalizar
+Faixas|Cinturones
+Nova carreira: escolha um save|Nueva carrera: elige una partida
+Nova carreira|Nueva carrera
+Suas carreiras|Tus carreras
+Nenhuma carreira ainda|Todavía no hay carreras
+Técnicas|Técnicas
+Habilidades|Habilidades
+Configurações|Ajustes
+Nome do personagem|Nombre del personaje
+Gráficos|Gráficos
+Leve|Bajo
+Médio|Medio
+Alto|Alto
+Dificuldade da luta rápida|Dificultad de la lucha rápida
+Dificuldade|Dificultad
+Fácil|Fácil
+Difícil|Difícil
+Muito difícil|Muy difícil
+Equilibrado|Parejo
+Conta|Cuenta
+Voltar ao lobby|Volver al lobby
+Voltar pro treino|Volver al entrenamiento
+Voltar à academia|Volver a la academia
+Voltar à rua|Volver a la calle
+Voltar ao torneio|Volver al torneo
+Voltar para casa|Volver a casa
+Voltar|Volver
+Aparência|Apariencia
+Cor do kimono|Color del kimono
+Cor do cabelo|Color del pelo
+Seus pontos fortes|Tus puntos fuertes
+Seu bônus|Tu bonificación
+Escolha 2 bônus|Elige 2 bonificaciones
+Escolha 2|Elige 2
+Escolha o adversário|Elige al rival
+Próximo exercício|Siguiente ejercicio
+Próximo|Siguiente
+Pronto|Listo
+Curto|Corto
+Volumoso|Voluminoso
+Raspado|Rapado
+Moicano|Mohicano
+Volumoso|Voluminoso
+Bigode|Bigote
+Barba|Barba
+Branco|Blanco
+Azul|Azul
+Preto|Negro
+Força!|¡Fuerza!
+Força|Fuerza
+Resistência|Resistencia
+Velocidade|Velocidad
+Técnica +2 e resistência +2|Técnica +2 y resistencia +2
+Técnica|Técnica
+mais fôlego|más aire
+troca posição melhor|cambia mejor de posición
+finaliza melhor|finaliza mejor
+defende melhor|defiende mejor
+finaliza e escapa mais fácil|finaliza y escapa más fácil
+marcador mais lento|marcador más lento
+golpes entram mais|los golpes entran más
+Entrar|Entrar
+Criar conta|Crear cuenta
+Esqueci a senha|Olvidé mi contraseña
+Senha (6 ou mais)|Contraseña (6 o más)
+Nova senha (6 ou mais)|Nueva contraseña (6 o más)
+Senha atual|Contraseña actual
+Mudar senha|Cambiar contraseña
+Mudar nome|Cambiar nombre
+Novo nome|Nuevo nombre
+Senha|Contraseña
+E-mail ou senha errados.|Correo o contraseña incorrectos.
+E-mail inválido.|Correo inválido.
+E-mail|Correo
+Sair da conta|Cerrar sesión
+Conectado:|Conectado:
+Progresso sincronizado.|Progreso sincronizado.
+Sincronizar|Sincronizar
+Conectando... verifique a internet.|Conectando... revisa tu internet.
+Jogar sem conta|Jugar sin cuenta
+Jogar|Jugar
+Você|Tú
+Respirar|Respirar
+respira|respira
+Sair da luta|Salir de la lucha
+Sair da história|Salir de la historia
+Sair pra rua|Salir a la calle
+Sair|Salir
+Continuar na rua|Seguir en la calle
+Continuar|Continuar
+Pular conversa|Saltar conversación
+Pausa|Pausa
+Agora não|Ahora no
+Agora!|¡Ahora!
+Combate!|¡Combate!
+Exame de faixa!|¡Examen de cinturón!
+Defendeu!|¡Defendió!
+Escapou!|¡Escapó!
+Bateu! Tap, tap, tap|¡Se rindió! Tap, tap, tap
+finalizou!|¡finalizó!
+Toque rápido para finalizar!|¡Toca rápido para finalizar!
+Toque rápido para escapar!|¡Toca rápido para escapar!
+Turno|Turno
+Mata-leão|Mataleón
+Puxar guarda|Jalar a la guardia
+Passar guarda|Pasar la guardia
+Abrir guarda|Abrir la guardia
+Fechar meia-guarda|Cerrar media guardia
+Repor guarda|Reponer guardia
+Raspagem de tesoura|Barrida de tijera
+Raspagem|Barrida
+Armlock voador|Armlock volador
+Chave de pé|Llave de pie
+Guilhotina|Guillotina
+Triângulo|Triángulo
+Montar|Montar
+Pegar as costas|Tomar la espalda
+Ir pras costas|Ir a la espalda
+Controlar as costas|Controlar la espalda
+Passar pra montada|Pasar a la montada
+Estrangular com a gola|Estrangular con la solapa
+Estrangulamento|Estrangulación
+Escapar|Escapar
+Soltar e levantar|Soltar y levantarse
+Virar e levantar|Girar y levantarse
+Levantar|Levantarse
+Joelho na barriga|Rodilla en el abdomen
+Baiana|Derribo de dos piernas
+Americana|Americana
+Queda|Derribo
+Em pé|De pie
+Por cima na guarda aberta|Arriba en la guardia abierta
+Guarda aberta|Guardia abierta
+Por cima na meia-guarda|Arriba en la media guardia
+Meia-guarda|Media guardia
+Com o joelho na barriga|Con la rodilla en el abdomen
+Por cima na guarda|Arriba en la guardia
+Fazendo guarda|En guardia
+Cem quilos, por cima|Cien kilos, arriba
+Cem quilos, por baixo|Cien kilos, abajo
+Montado, por baixo|Montada, abajo
+Montado|En la montada
+Nas costas|En la espalda
+Com o adversário nas costas|Con el rival en la espalda
+Montada|Montada
+Costas|Espalda
+Guarda|Guardia
+Finalização!|¡Finalización!
+(finalização)|(finalización)
+Você é o de kimono branco.|Tú eres el del kimono blanco.
+Mudar ângulo|Cambiar ángulo
+Fôlego|Aire
+Gás de campeão|Aire de campeón
+Guarda fechada|Guardia cerrada
+Guarda lateral (meia)|Media guardia
+Casca grossa|Piel dura
+Condicionamento|Acondicionamiento
+Mobilidade|Movilidad
+Sobrevivência|Supervivencia
+de fôlego nas lutas.|de aire en las luchas.
+Montar no adversário e usar a americana.|Montar al rival y usar la americana.
+Pressão com o joelho vindo do controle lateral.|Presión con la rodilla desde el control lateral.
+Estrangulamento com a manga na montada.|Estrangulación con la manga desde la montada.
+Queda agarrando as duas pernas.|Derribo agarrando las dos piernas.
+Armlock saltando, a partir da luta em pé.|Armlock saltando desde la lucha de pie.
+Puxar para a guarda tradicional, de pernas fechadas.|Ir a la guardia tradicional, con las piernas cerradas.
+Pés no quadril para raspar e atacar.|Pies en la cadera para barrer y atacar.
+Prende uma perna do adversário.|Atrapa una pierna del rival.
+Inverte a posição e vai por cima.|Invierte la posición y queda arriba.
+Estrangulamento com as pernas.|Estrangulación con las piernas.
+Puxa o braço e toma as costas.|Jala el brazo y toma la espalda.
+Chave de ombro com as pernas.|Llave de hombro con las piernas.
+O adversário acerta 7% menos.|El rival acierta 7% menos.
+Chave de braço.|Llave de brazo.
+Estrangulamento pela frente.|Estrangulación de frente.
+Chave de ombro com as mãos.|Llave de hombro con las manos.
+A posição mais dominante.|La posición más dominante.
+Finalização no pé.|Finalización en el pie.
+Estrangulamento pelas costas.|Estrangulación por la espalda.
+Árvore de evolução|Árbol de evolución
+Toque em uma habilidade para ver os detalhes.|Toca una habilidad para ver los detalles.
+Desbloqueada|Desbloqueada
+Desbloquear|Desbloquear
+Precisa do nível|Necesitas el nivel
+Libere antes:|Desbloquea antes:
+Faltam pontos|Faltan puntos
+Requer nível|Requiere nivel
+· custa|· cuesta
+ponto(s)|punto(s)
+Fechar|Cerrar
+Academia.|Academia.
+Vitórias|Victorias
+derrotas|derrotas
+Treinar com alunos e mestres|Entrenar con alumnos y maestros
+Treinar com Tuca|Entrenar con Tuca
+Treinar com Lia|Entrenar con Lia
+Caminho da Faixa Preta|Camino al Cinturón Negro
+Avaliação do mestre|Evaluación del maestro
+Estatísticas|Estadísticas
+Árvore de habilidades|Árbol de habilidades
+Agenda da semana|Agenda de la semana
+Começar aula de hoje|Empezar la clase de hoy
+Treino do dia concluído|Entrenamiento del día completado
+Aguardar próxima aula|Esperar la próxima clase
+Pontos livres:|Puntos libres:
+(1 a cada 3 vitórias, +2 ao finalizar faixa superior, máximo 30 em cada)|(1 cada 3 victorias, +2 al finalizar un cinturón superior, máximo 30 en cada una)
+Mestre Nando|Maestro Nando
+Professor Nando|Profesor Nando
+Professora Rê|Profesora Rê
+Instrutor Léo|Instructor Léo
+Mestre|Maestro
+Grão-Mestre Ari|Gran Maestro Ari
+Pai, olha! O que eles estão fazendo?|¡Papá, mira! ¿Qué están haciendo?
+É jiu-jitsu, filho. Aqui funciona uma academia.|Es jiu-jitsu, hijo. Aquí hay una academia.
+Deixa eu treinar? Por favor!|¿Me dejas entrenar? ¡Por favor!
+Vamos entrar e conversar com o professor.|Entremos a hablar con el profesor.
+Boa noite! Meu filho quer conhecer o jiu-jitsu.|¡Buenas noches! Mi hijo quiere conocer el jiu-jitsu.
+Sejam bem-vindos! Podem entrar.|¡Bienvenidos! Pueden pasar.
+Bem-vindo! Hoje é sem kimono mesmo.|¡Bienvenido! Hoy es sin kimono.
+Primeiro movimento: a queda. Passo à frente, estica o pé e derruba.|Primer movimiento: el derribo. Un paso adelante, estira el pie y derriba.
+Agora é você!|¡Ahora tú!
+Dar a queda|Hacer el derribo
+Muito bem! Amanhã você vem de kimono.|¡Muy bien! Mañana vienes con kimono.
+Começa a sua história. Sua casa fica perto: ande até a academia do telhado azul.|Empieza tu historia. Tu casa está cerca: camina hasta la academia del techo azul.
+Pai:|Papá:
+Boa noite, professor. Vim trazer meu filho para continuar as aulas.|Buenas noches, profesor. Traje a mi hijo para seguir las clases.
+Que bom ver vocês de volta! A partir de hoje, ele faz parte da nossa equipe.|¡Qué bueno verlos de vuelta! Desde hoy, él es parte de nuestro equipo.
+Vou me esforçar bastante, professor!|¡Me voy a esforzar mucho, profesor!
+Então vamos começar. Segunda, quarta e sexta, às 19:30.|Entonces empecemos. Lunes, miércoles y viernes, a las 19:30.
+Chega mais. Você treinou muito para chegar aqui.|Acércate. Entrenaste mucho para llegar aquí.
+Esta é a sua faixa azul. Parabéns!|Este es tu cinturón azul. ¡Felicidades!
+Mas agora vai ficar mais difícil. Os adversários vêm mais fortes, e a roxa pede 20 níveis.|Pero ahora será más difícil. Los rivales llegan más fuertes, y el morado pide 20 niveles.
+Pode vir, professor. Oss!|Adelante, profesor. ¡Oss!
+Tem um aluno novo chegando na academia. Ele comentou que conhece você.|Está llegando un alumno nuevo a la academia. Dijo que te conoce.
+Convidei essa pessoa para treinar com a nossa equipe. Vá dar as boas-vindas!|Invité a esa persona a entrenar con nosotros. ¡Ve a darle la bienvenida!
+Oi! Eu te vi na rua e resolvi começar a treinar também.|¡Hola! Te vi en la calle y decidí empezar a entrenar también.
+Vamos recebê-lo bem. Aqui todo mundo aprende junto.|Recibámoslo bien. Aquí todos aprendemos juntos.
+Novo aluno:|Nuevo alumno:
+Vale mais posição do que pressa. São 14 turnos; sem finalização, ganha quem tiver mais pontos.|La posición vale más que la prisa. Son 14 turnos; sin finalización, gana quien tenga más puntos.
+Treine primeiro. A técnica é mais importante que a força.|Primero entrena. La técnica es más importante que la fuerza.
+Sua passagem está evoluindo.|Tu pase está mejorando.
+Não tenha pressa para finalizar.|No tengas prisa por finalizar.
+Você está pronto para sua próxima graduação.|Estás listo para tu próxima graduación.
+Derrota.|Derrota.
+Você ainda precisa melhorar sua guarda.|Todavía tienes que mejorar tu guardia.
+Apareceu um campeonato! São 8 lutas, e o campeão ganha 5 níveis. Quer ir?|¡Salió un campeonato! Son 8 luchas y el campeón gana 5 niveles. ¿Quieres ir?
+Ir pro campeonato|Ir al campeonato
+Hoje não|Hoy no
+Você passou de fase!|¡Pasaste de fase!
+Próxima luta|Siguiente lucha
+Agora você é nível|Ahora eres nivel
+Eliminado do campeonato. Na próxima vai!|Eliminado del campeonato. ¡La próxima será!
+Fora do pódio: sem medalha e sem níveis. Na próxima vai!|Fuera del podio: sin medalla ni niveles. ¡La próxima será!
+Vitória! Nível|¡Victoria! Nivel
+Você ganhou um grau!|¡Ganaste un grado!
+Aprendeu:|Aprendiste:
+no treino.|en el entrenamiento.
+Vitória|Victoria
+Segunda: aquecimento e mobilidade.|Lunes: calentamiento y movilidad.
+Quarta: aquecimento e mobilidade|Miércoles: calentamiento y movilidad
++ sessão especial/rolas.|+ sesión especial/rolls.
++ lutas ocasionais.|+ luchas ocasionales.
+Sexta: dia de luta.|Viernes: día de lucha.
+Horário: 19:30 às 21:00.|Horario: 19:30 a 21:00.
+O aquecimento tem cinco exercícios; o dia de luta tem três lutas.|El calentamiento tiene cinco ejercicios; el día de lucha tiene tres luchas.
+Aquecimento e Mobilidade + Lutas|Calentamiento y movilidad + luchas
+Aquecimento e Mobilidade|Calentamiento y movilidad
+Complete os cinco exercícios: polichinelos, corrida, fuga de quadril, flexão e abdominal.|Completa los cinco ejercicios: saltos de tijera, carrera, escape de cadera, flexiones y abdominales.
+Começar polichinelos|Empezar saltos de tijera
+Hoje são três lutas. Escolha seu parceiro para começar.|Hoy son tres luchas. Elige tu compañero para empezar.
+Começar as lutas|Empezar las luchas
+Escolha seu parceiro de treino.|Elige tu compañero de entrenamiento.
+Lutar com|Luchar con
+Luta 1 de 3|Lucha 1 de 3
+Luta 2 de 3|Lucha 2 de 3
+Luta 3 de 3|Lucha 3 de 3
+Boa luta!|¡Buena lucha!
+A luta terminou.|La lucha terminó.
+3 concluídas hoje.|3 completadas hoy.
+As três lutas do dia terminaram. Hora de voltar para casa.|Terminaron las tres luchas del día. Hora de volver a casa.
+Ir para casa|Ir a casa
+Polichinelos|Saltos de tijera
+Corrida em volta do tatame · visão superior|Carrera alrededor del tatami · vista superior
+Corrida em volta do tatame|Carrera alrededor del tatami
+Fuga de quadril|Escape de cadera
+Flexão de braço|Flexiones
+Abdominal|Abdominales
+Clique quando o marcador branco estiver dentro do quadrado verde.|Toca cuando el marcador blanco esté dentro del cuadro verde.
+Vista de cima: corra junto com a turma. Acerte o verde 10 vezes.|Vista desde arriba: corre con el grupo. Acierta el verde 10 veces.
+Visão superior: acerte o verde para completar cada trecho da corrida.|Vista superior: acierta el verde para completar cada tramo.
+Acerte o verde para executar a movimentação corretamente.|Acierta el verde para hacer bien el movimiento.
+Acerte o verde para completar cada flexão.|Acierta el verde para completar cada flexión.
+Acerte o verde para completar cada abdominal.|Acierta el verde para completar cada abdominal.
+Boa! O polichinelo foi executado corretamente.|¡Bien! El salto fue correcto.
+Volta concluída! A turma correu ao redor do tatame.|¡Vuelta completada! El grupo corrió alrededor del tatami.
+Boa fuga de quadril! O movimento foi concluído com técnica.|¡Buen escape de cadera! Hecho con técnica.
+Boa flexão! Peito perto do chão e corpo reto.|¡Buena flexión! Pecho cerca del suelo y cuerpo recto.
+Bom abdominal! Subiu com controle.|¡Buen abdominal! Subiste con control.
+O professor está observando sua execução.|El profesor está observando tu ejecución.
+Não foi no tempo certo. Corrija a execução e tente novamente.|No fue a tiempo. Corrige la ejecución e inténtalo de nuevo.
+Acertos:|Aciertos:
+ACERTAR!|¡ACERTAR!
+concluído! Você acertou 10 movimentos.|¡completado! Acertaste 10 movimientos.
+Finalizar treino e ir para casa|Terminar y volver a casa
+Treino concluído! O professor encerrou a aula. Agora volte para casa e descanse.|¡Entrenamiento completado! El profesor terminó la clase. Vuelve a casa a descansar.
+Treino encerrado! Você saiu da academia. Use WASD para caminhar até sua casa; não poderá entrar novamente até dormir.|¡Entrenamiento terminado! Saliste de la academia. Usa WASD para caminar a casa; no podrás entrar hasta dormir.
+Entendi|Entendido
+Você chegou em casa depois do treino. Descanse para avançar até a próxima aula.|Llegaste a casa. Descansa para avanzar a la próxima clase.
+Dormir e avançar|Dormir y avanzar
+Você está em casa. A academia só abre às 19:30. De manhã dá pra ir na loja de kimono.|Estás en casa. La academia abre a las 19:30. De mañana puedes ir a la tienda de kimonos.
+Esperar a hora do treino|Esperar la hora del entrenamiento
+A academia está fechada de manhã. Volte pra casa e espere a hora do treino (19:30).|La academia está cerrada de mañana. Vuelve a casa y espera (19:30).
+A academia está fechada para você por hoje. Volte para casa, durma e retorne no próximo dia de treino.|La academia está cerrada para ti hoy. Vuelve a casa, duerme y regresa el próximo día.
+Ir para a rua|Ir a la calle
+Uma nova manhã|Una nueva mañana
+A lua cruza o céu, a noite termina e o sol nasce sobre a cidade.|La luna cruza el cielo, termina la noche y sale el sol.
+Você descansou. O próximo treino será às 19:30.|Descansaste. El próximo entrenamiento es a las 19:30.
+Treino feito: vá pra casa dormir (telhado com placa)|Entrenamiento hecho: ve a dormir (techo con cartel)
+Use o controle para andar · arraste para olhar|Usa el control para caminar · arrastra para mirar
+arraste para olhar|arrastra para mirar
+Conversar / convidar (E)|Hablar / invitar (E)
+Correr (Shift)|Correr (Shift)
+Loja de kimono fechada. Abre de manhã (06h–12h) e de noite (18h–00h).|Tienda cerrada. Abre de mañana (06–12h) y de noche (18–00h).
+Loja de Kimono · você tem|Tienda de kimonos · tienes
+Vestir|Usar
+(entrada)|(inicial)
+(muito bom)|(muy bueno)
+(o melhor)|(el mejor)
+Faltam|Faltan
+Vai ganhar torneio!|¡Gana torneos!
+moedas|monedas
+TEMPO DE JIU-JÍTSU|TIEMPO DE JIU-JITSU
+semana(s) de carreira|semana(s) de carrera
+Segunda-feira|Lunes
+Terça-feira|Martes
+Quarta-feira|Miércoles
+Quinta-feira|Jueves
+Sexta-feira|Viernes
+Sábado|Sábado
+Domingo|Domingo
+NOITE|NOCHE
+DIA|DÍA
+Rotina noturna|Rutina nocturna
+Período diurno|Horario diurno
+Faixa Branca, nível|Cinturón blanco, nivel
+FAIXA|CINTURÓN
+Faixa|Cinturón
+faixa|cinturón
+Branca|Blanco
+Cinza|Gris
+Amarela|Amarillo
+Laranja|Naranja
+Verde|Verde
+Roxa|Morado
+Marrom|Marrón
+Preta|Negro
+Coral|Coral
+BRANCA|BLANCO
+AZUL|AZUL
+grau(s)|grado(s)
+nível|nivel
+Nível|Nivel
+treinos vencidos|entrenamientos ganados
+treinos|entrenamientos
+próxima no nível|próximo en el nivel
+Exame liberado no Modo carreira!|¡Examen liberado en el Modo carrera!
+Conquistadas|Conseguidos
+Trancadas|Bloqueados
+Nenhuma.|Ninguno.
+Medalhas:|Medallas:
+Pai|Papá
+Desistir do torneio? Você perde a vaga.|¿Abandonar el torneo? Pierdes tu lugar.
+Sim, desistir|Sí, abandonar
+Não|No
+Desistir|Abandonar
+Torneio muito difícil.|Torneo muy difícil.
+Da faixa branca até a azul é impossível vencer este torneio.|Del cinturón blanco al azul es imposible ganar este torneo.
+Aviso: da faixa branca até a azul é impossível vencer este torneio.|Aviso: del cinturón blanco al azul es imposible ganar este torneo.
+Pedir torneio ao mestre|Pedir torneo al maestro
+Acompanhar torneio|Seguir un torneo
+Qual torneio você quer que eu procure?|¿Qué torneo quieres que busque?
+Qual torneio você quer acompanhar?|¿Qué torneo quieres seguir?
+O mestre já está procurando um torneio para você.|El maestro ya está buscando un torneo para ti.
+Vou procurar. Se eu encontrar, te chamo no próximo dia, depois do treino.|Voy a buscar. Si encuentro, te llamo el próximo día, después del entrenamiento.
+Ei! Procurei, mas não achei torneio desta vez. Pode pedir de novo.|¡Oye! Busqué, pero no encontré torneo. Puedes pedirlo otra vez.
+Ei, vem cá! Encontrei um torneio para você.|¡Oye, ven! Encontré un torneo para ti.
+Participar do treino especial|Participar en el entrenamiento especial
+Participar|Participar
+Prêmio:|Premio:
+Torneio|Torneo
+Novato|Novato
+Experiente|Experimentado
+Intermediário|Intermedio
+Profissional|Profesional
+Intercontinental|Intercontinental
+Grupos · 1ª luta|Grupos · 1ª lucha
+Grupos · 2ª luta|Grupos · 2ª lucha
+Grupos · 3ª luta|Grupos · 3ª lucha
+Oitavas de final|Octavos de final
+Quartas de final|Cuartos de final
+Semifinal|Semifinal
+Final|Final
+Dia|Día
+de 3 ·|de 3 ·
+Campeão:|Campeón:
+CAMPEÃO!|¡CAMPEÓN!
+Você ganhou|Ganaste
+Você foi eliminado. Dá para continuar acompanhando.|Fuiste eliminado. Puedes seguir mirando.
+Sua luta:|Tu lucha:
+Encerrar torneio|Terminar torneo
+Lutar|Luchar
+Encerrar o dia e dormir no hotel|Terminar el día y dormir en el hotel
+Ver o campeão|Ver al campeón
+Próxima fase|Siguiente fase
+Assistir luta por luta|Ver lucha por lucha
+Ver quem está ganhando|Ver quién va ganando
+Assistir|Ver
+Placar|Marcador
+Grupo|Grupo
+vit.|vic.
+aguardando|esperando
+Venceu:|Ganó:
+Você dormiu no hotel.|Dormiste en el hotel.
+Vitória no torneio!|¡Victoria en el torneo!
+Derrota no torneio.|Derrota en el torneo.
+(kimono branco)|(kimono blanco)
+(kimono azul)|(kimono azul)
+Pular para o resultado|Saltar al resultado
+Vá do hotel até a arena, no fim da avenida|Ve del hotel a la arena, al final de la avenida
+Falha ao carregar. Recarregue a página.|Error al cargar. Recarga la página.
+Um grau a cada 2 níveis (na preta, a cada 10).|Un grado cada 2 niveles (en el negro, cada 10).
+Parabéns, agora você é faixa|¡Felicidades! Ahora eres cinturón
+Mais um grau: uma listra branca na ponta da sua faixa.|Un grado más: una raya blanca en la punta de tu cinturón.
+Boa. Continue treinando.|Bien. Sigue entrenando.
+Perdeu. Professor: levanta, sacode o kimono e tenta de novo.|Perdiste. Profesor: levántate, sacude el kimono e inténtalo otra vez.
+Professor:|Profesor:
+Profª Rê|Profa. Rê
+(marrom)|(marrón)
+O começo: sobreviver e aprender a base.|El comienzo: sobrevivir y aprender la base.
+Primeiros fundamentos firmes.|Primeros fundamentos firmes.
+Movimentação e defesa ganham forma.|El movimiento y la defensa toman forma.
+Começa a ligar um golpe no outro.|Empiezas a encadenar técnicas.
+Jogo próprio aparecendo.|Aparece tu propio juego.
+Base sólida; os treinos ficam duros.|Base sólida; los entrenamientos se endurecen.
+Atleta respeitado, perigoso até para marrons.|Atleta respetado, peligroso incluso para los marrones.
+Domínio avançado e refinamento.|Dominio avanzado y refinamiento.
+Mestre da arte suave.|Maestro del arte suave.
+Honra máxima: uma vida no tatame.|Honor máximo: una vida en el tatami.
+Graduação máxima.|Graduación máxima.
+Mestre Nando amarra a sua nova faixa|El Maestro Nando te ata tu nuevo cinturón
+Ponto de partida|Punto de partida
+3 vitórias em treino · Exame contra|3 victorias en entrenamiento · Examen contra
+e 2 níveis|y 2 niveles
+Para a faixa|Para el cinturón
+Para a cinturón|Para el cinturón
+vitórias em treino, depois o exame.|victorias en entrenamiento, luego el examen.
+Exame liberado: durma primeiro.|Examen liberado: primero duerme.
+exame liberado!|¡examen liberado!
+Fazer exame da faixa|Hacer examen del cinturón
+Exame:|Examen:
+Dia de Luta|Día de lucha
+Hoje é|Hoy es
+. A próxima aula será em|. La próxima clase será en
+dia(s), às 19:30.|día(s), a las 19:30.
+A aula de hoje já terminou. Volte no próximo dia de treino.|La clase de hoy ya terminó. Vuelve el próximo día.
+Luta|Lucha
+Você concluiu os polichinelos. Seu corpo está aquecido.|Terminaste los saltos. Tu cuerpo está caliente.
+Volta completa! Seu fôlego e resistência melhoraram.|¡Vuelta completa! Mejoraron tu aire y resistencia.
+Boa fuga de quadril! Sua técnica de movimentação melhorou.|¡Buen escape de cadera! Mejoró tu técnica.
+Hoje haverá uma sessão de lutas na quarta-feira.|Hoy habrá luchas, miércoles.
+Treino especial de três semanas: o mestre preparou uma sessão extra.|Entrenamiento especial: el maestro preparó una sesión extra.
+três semanas|especial
+Treino especial concluído! Técnica +2 e resistência +2.|¡Entrenamiento especial completado! Técnica +2 y resistencia +2.
+Aluno: Oi! A gente se vê na academia.|Alumno: ¡Hola! Nos vemos en la academia.
+Pessoa:|Persona:
+Oi! Você também treina jiu-jitsu?|¡Hola! ¿Tú también entrenas jiu-jitsu?
+Aceito! Vou conhecer a academia.|¡Acepto! Iré a conocer la academia.
+Hoje não consigo, mas obrigado pelo convite.|Hoy no puedo, pero gracias por invitarme.
+Convidar para treinar|Invitar a entrenar
+Não há ninguém perto agora. Caminhe pela rua para encontrar alguém.|No hay nadie cerca. Camina por la calle.
+Não há ninguém perto o bastante. Caminhe até uma pessoa na rua.|No hay nadie cerca. Camina hasta una persona.
+: Oi! Você também treina jiu-jitsu? Quer me convidar para conhecer sua academia?|: ¡Hola! ¿Tú también entrenas jiu-jitsu? ¿Me invitas a tu academia?
+: Fechado! Vou aparecer na academia para treinar.|: ¡Hecho! Iré a entrenar a la academia.
+Você chegou em casa, mas ainda não concluiu a rotina de hoje. Volte à academia para terminar o treino.|Llegaste a casa, pero no terminaste la rutina. Vuelve a la academia.
+Você chegou em casa. A rotina terminou. Quer descansar e avançar até o próximo dia de aula?|Llegaste a casa. ¿Quieres descansar y avanzar al próximo día de clase?
+Treinos de luta liberados hoje|Luchas disponibles hoy
+Liberado somente nas sextas e nas quartas com sessão de luta|Solo los viernes y los miércoles con luchas
+Volte para casa e durma para avançar o calendário|Vuelve a casa y duerme para avanzar
+As aulas são segunda, quarta e sexta, às 19:30|Las clases son lunes, miércoles y viernes, a las 19:30
+O árbitro levanta o braço do vencedor!|¡El árbitro levanta el brazo del ganador!
+🏆 CAMPEÃO! +5 níveis.|🏆 ¡CAMPEÓN! +5 niveles.
+Medalha de|Medalla de
+ouro|oro
+prata|plata
+1º lugar|1.er lugar
+2º lugar|2.º lugar
+3º lugar|3.er lugar
+níveis|niveles
+1ª fase|1ª fase
+árvore|árbol
+· dia|· día
+vazio|vacía
+Apagar o Save|¿Borrar la partida
+Toque de novo|Toca otra vez
+Save|Partida
+Não consegui salvar na nuvem.|No pude guardar en la nube.
+Não consegui baixar o progresso.|No pude descargar el progreso.
+Muitas tentativas. Espere um pouco.|Demasiados intentos. Espera un poco.
+Sem internet.|Sin internet.
+Digite o novo nome.|Escribe el nuevo nombre.
+Nome trocado.|Nombre cambiado.
+Senha trocada.|Contraseña cambiada.
+A senha precisa de pelo menos 6 caracteres.|La contraseña necesita al menos 6 caracteres.
+Esse e-mail já tem conta.|Ese correo ya tiene cuenta.
+Algo deu errado. Tente de novo.|Algo salió mal. Inténtalo de nuevo.
+Sem conexão com a conta. Verifique a internet.|Sin conexión con la cuenta. Revisa tu internet.
+A conta online ainda não está ligada. Toque em Voltar.|La cuenta en línea no está activa. Toca Volver.
+Para criar a conta, digite um e-mail de verdade.|Para crear la cuenta, escribe un correo real.
+Digite o e-mail da conta e toque de novo.|Escribe el correo de la cuenta y toca otra vez.
+Se esse e-mail tiver conta, chegará um link para trocar a senha. Veja também o spam.|Si ese correo tiene cuenta, llegará un enlace para cambiar la contraseña. Revisa el spam.
+País:|País:
+Queda agarrando as duas pernas.|Derribo agarrando las dos piernas.
+Aquecimento concluído! Você terminou os três exercícios. Agora é hora de voltar para casa.|¡Calentamiento completado! Hora de volver a casa.
+Repetições:|Repeticiones:
+Clique no botão para completar cada repetição.|Toca el botón para completar cada repetición.
+Fazer repetição|Hacer repetición
+(árvore)|(árbol)
+Mestre:|Maestro:
+Procurei, mas não tem nenhum torneio. Vamos tentar na próxima semana.|Busqué, pero no hay ningún torneo. Probemos la próxima semana.
+Encontrei um torneio para você.|Encontré un torneo para ti.
+Não tem nenhum torneio por agora. Vamos ver de novo na próxima semana.|No hay torneo por ahora. Vemos otra vez la próxima semana.
+Treino do dia concluído!|¡Entrenamiento del día completado!
+Aquecimento concluído!|¡Calentamiento completado!
+As três lutas do dia terminaram.|Terminaron las tres luchas del día.
+Finalizar treino|Terminar entrenamiento
+Ver treinos dos colegas|Ver entrenamientos de los compañeros
+Qual treino você quer ver?|¿Qué entrenamiento quieres ver?
+Barbearia: escolha o seu corte.|Barbería: elige tu corte.
+Cor do cabelo|Color del pelo
+Americano|Americano
+Topete|Tupé
+Coque samurai|Moño samurái
+Longo|Largo`;
+if(IDIOMA=='es'){
+ const pares=DIC.split('\n').map(l=>l.split('|')),mapa=new Map(pares),esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const re=new RegExp('(?<![\\p{L}])(?:'+pares.map(p=>p[0]).sort((a,b)=>b.length-a.length).map(esc).join('|')+')(?![\\p{L}])','gu');
+ const tr=s=>s.trim()=='FAIXA BRANCA'?s:s.replace(re,m=>mapa.get(m));
+ const no=n=>{if(n.nodeType==3){if(n.parentNode&&['SCRIPT','STYLE'].includes(n.parentNode.nodeName))return;if(n.nodeValue===n._es)return;const v=tr(n.nodeValue);if(v!==n.nodeValue){n._pt=n.nodeValue;n._es=v;n.nodeValue=v}}
+  else if(n.nodeType==1&&n.nodeName!='SCRIPT'&&n.nodeName!='STYLE'){if(n.placeholder){const v=mapa.get(n.placeholder);if(v&&v!==n.placeholder)n.placeholder=v}n.childNodes.forEach(no)}};
+ document.documentElement.lang='es';
+ new MutationObserver(l=>l.forEach(m=>{if(m.type=='characterData')no(m.target);else m.addedNodes.forEach(no)})).observe(document.body,{subtree:true,childList:true,characterData:true});
+ no(document.body);
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+if(!window.THREE){$('comecar').textContent='Falha ao carregar. Recarregue a página.';throw 0}
+const R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x0d1b2e);
+const C=new THREE.PerspectiveCamera(45,1,.1,60);
+const GRAF=[['Leve',.7,0],['Médio',1,512],['Alto',Math.min(devicePixelRatio,2),1024],['Ultra',Math.min(Math.max(devicePixelRatio*1.25,1.5),3),2048]];
+let graf=2;try{graf=+(localStorage.getItem('fb_graf')??2)}catch(e){}if(!GRAF[graf])graf=2;
+function size(){R.setPixelRatio(GRAF[graf][1]);R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
+onresize=size;size();
+S.add(new THREE.HemisphereLight(0xdde8ff,0x223044,.75));
+const sol=new THREE.DirectionalLight(0xffffff,.8);sol.position.set(2,7,4);sol.castShadow=true;S.add(sol);
+// Textura procedural de tecido de algodão trançado para o kimono (sem imagens externas).
+function texturaTecido(){
+ const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+ x.fillStyle='#f1f0eb';x.fillRect(0,0,128,128);
+ // trama fina: fios horizontais e verticais com pequenas variações de luz.
+ for(let y=0;y<128;y+=4){x.fillStyle=(y%8===0?'rgba(95,105,115,.16)':'rgba(255,255,255,.42)');x.fillRect(0,y,128,1.4)}
+ for(let xx=0;xx<128;xx+=4){x.fillStyle=(xx%8===0?'rgba(105,112,120,.13)':'rgba(255,255,255,.38)');x.fillRect(xx,0,1.2,128)}
+ for(let y=2;y<128;y+=8)for(let xx=2;xx<128;xx+=8){x.fillStyle='rgba(90,100,110,.10)';x.fillRect(xx,y,2,2)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.colorSpace=THREE.SRGBColorSpace||THREE.NoColorSpace;return t;
+}
+const tecidoGi=texturaTecido();
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.78});
+function materialKimono(){return new THREE.MeshStandardMaterial({color:0xffffff,map:tecidoGi,bumpMap:tecidoGi,bumpScale:.018,roughness:.96,metalness:0});}
+function malha(g,m,x=0,y=0,z=0,p=S){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++)malha(new THREE.BoxGeometry(.98,.1,.98),mat(Math.max(Math.abs(x),Math.abs(z))>2?0xb8342f:0x2f6fb5),x,-.06,z);
+const bola=new THREE.SphereGeometry(1,16,12),cil=new THREE.CylinderGeometry(1,1,1,10);
+for(let i=0;i<220;i++){const a=i*.618*6.283,r=8+(i%4)*.8;const o=malha(bola,mat([0xd9a066,0x8d5a3b,0xf1c9a5,0x4d6a99,0x99504d][i%5]),Math.cos(a)*r,.5+(i%4)*.55,Math.sin(a)*r);o.scale.setScalar(.22);o.castShadow=false}
+const V=(x,y,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
+const GEO={braco:new THREE.CylinderGeometry(.82,1,1,14),ante:new THREE.CylinderGeometry(1.08,.9,1,14),
+ casaco:new THREE.LatheGeometry([[0,-.04],[.175,-.02],[.168,.12],[.18,.26],[.22,.42],[.225,.52],[.17,.6],[.075,.65],[0,.65]].map(q=>new THREE.Vector2(q[0],q[1])),24),
+ saia:new THREE.CylinderGeometry(.175,.215,.2,24,1,true),cinta:new THREE.CylinderGeometry(.184,.184,.075,24,1,true),caixa:new THREE.BoxGeometry(1,1,1)};
+function capsulas(p){const z=p[20]||0,h=new THREE.Vector3(p[0],p[1],z),c=new THREE.Vector3(p[2],p[3],z),up=c.clone().sub(h).normalize(),cb=c.clone().addScaledVector(up,.27);return[[h,c,.17],[cb,cb,.14]]}
+function empurra(pt,r,caps){for(const[a,b,rc]of caps){const ab=b.clone().sub(a),l=ab.lengthSq(),u=l?Math.max(0,Math.min(1,pt.clone().sub(a).dot(ab)/l)):0,c=a.clone().addScaledVector(ab,u),d=pt.clone().sub(c),n=d.length(),m=r+rc;
+  if(n<m){if(n<1e-4)d.set(0,1,0);pt.copy(c).addScaledVector(d.normalize(),m);if(pt.y<.05)pt.y=.05}}}
+// afasta os dois troncos/cabeças quando se sobrepõem
+function separa(a,b){for(let n=0;n<3;n++){const A=capsulas(a),B=capsulas(b);let pior=0,dir=null;const soma=new THREE.Vector3();
+  for(const[a0,a1,ra]of A)for(const[b0,b1,rb]of B)for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const d=a0.clone().lerp(a1,i/4).sub(b0.clone().lerp(b1,j/4)),o=ra+rb-.03-d.length();if(o>0){pior=Math.max(pior,o);soma.addScaledVector(d.length()>1e-4?d.normalize():new THREE.Vector3(0,1,0),o*o)}}
+  if(pior>0)dir=soma.lengthSq()>1e-10?soma.normalize():new THREE.Vector3(0,1,0);
+  if(!dir)return;[[a,1],[b,-1]].forEach(([p,s])=>{const k=s*pior/2,dy=Math.max(dir.y*k,.18-Math.min(p[1],p[3]));p[0]+=dir.x*k;p[2]+=dir.x*k;p[1]+=dy;p[3]+=dy;p[20]=(p[20]||0)+dir.z*k})}}
+let tr=null;
+function quatDe(p){const up=new THREE.Vector3(p[2]-p[0],p[3]-p[1],0).normalize(),gv=(1-Math.max(-1,Math.min(1,p[12])))*Math.PI/2,nf=new THREE.Vector3(up.y,-up.x,0).normalize().applyAxisAngle(up,gv);
+ return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nf,up,new THREE.Vector3().crossVectors(nf,up)))}
+function mover(a,t){a=a.map(p=>{const d=p.slice();for(let j=15;j<21;j++)if(d[j]===undefined)d[j]=j<16?0:j==20?0:((j%2?1:-1)*(j<18?(d[14]>.5?.31:.2):(d[14]>.5?.14:.25-d[13]*.4)));return d});const chave=JSON.stringify(a);
+  const copia=p=>{const d=p.slice();d.q=p.q;d.dz=p.dz;return d};
+  if(!cur||!tr){cur=a.map(p=>p.slice());tr={chave,de:cur.map(copia),t0:-9}}
+  else if(tr.chave!==chave)tr={chave,de:cur.map(copia),t0:t};
+  if(tr.t0===t||!tr.dur){const g=Math.max(...a.map((p,i)=>(tr.de[i].q||quatDe(tr.de[i])).angleTo(quatDe(p)))),m=Math.max(...a.map((p,i)=>Math.hypot(p[0]-tr.de[i][0],p[1]-tr.de[i][1])));tr.dur=Math.max(anim||modo=='tec'?.65:.8,g*.45,m*.8)}
+  const u=Math.min(1,(t-tr.t0)/tr.dur),e=u*u*u*(u*(u*6-15)+10);
+  cur=a.map((p,i)=>{const de=tr.de[i],d=p.map((v,j)=>de[j]===undefined?v:de[j]+(v-de[j])*e);
+   const q=(de.q?de.q.clone():quatDe(de)).slerp(quatDe(p),e),up=new THREE.Vector3(0,1,0).applyQuaternion(q);
+   const l0=Math.hypot(de[2]-de[0],de[3]-de[1],de.dz||0),l1=Math.hypot(p[2]-p[0],p[3]-p[1]),l=l0+(l1-l0)*e;
+   d[2]=d[0]+up.x*l;d[3]=d[1]+up.y*l;d.q=q;d.dz=up.z*l;return d});
+  const longe=Math.min(1,Math.max(...a.map((p,i)=>Math.hypot(p[0]-tr.de[i][0],p[1]-tr.de[i][1])))*1.5),arco=0;
+  return cur.map((p,i)=>{const d=p.slice();d.q=p.q;d.dz=p.dz;const r=Math.sin(t*2.1+i*2.6),g=Math.sin(t*1.3+i*4);
+   d[20]=(d[20]||0)+(i?-.3:.3)*arco;d[1]+=arco*.14+r*.006;d[3]+=arco*.14+r*.018;d[0]+=g*.012;d[2]+=g*.022;d[5]+=r*.012;d[7]+=g*.012;return d})}
+let ajuste=[[0,0,0],[0,0,0]];
+function suaviza(d){const antes=d.map(p=>[p[0],p[1],p[20]||0]);separa(d[0],d[1]);d.forEach((p,i)=>{const alvoA=[p[0]-antes[i][0],p[1]-antes[i][1],(p[20]||0)-antes[i][2]];
+ const passo=alvoA.map((v,j)=>Math.max(-.012,Math.min(.012,v-ajuste[i][j])));ajuste[i]=ajuste[i].map((v,j)=>v+passo[j]);const[x,y,z]=ajuste[i];p[0]=antes[i][0]+x;p[2]+=x-alvoA[0];p[1]=antes[i][1]+y;p[3]+=y-alvoA[1];p[20]=antes[i][2]+z})}
+function par(d){suaviza(d);bon.forEach((x,i)=>x.gravata=!!(vivo&&fin&&fin.sub=='mataleao'));d.forEach((p,i)=>bon[i].desenha(p,capsulas(d[1-i])))}
+// ===== 11 CORTES DE CABELO =====
+const CORTES=[['curto','Curto'],['americano','Americano'],['volumoso','Volumoso'],['raspado','Raspado'],['moicano','Moicano'],['social','Social'],['topete','Topete'],['black','Black power'],['dreads','Dreads'],['coque','Coque samurai'],['longo','Longo']];
+const corteDe=c=>c||'curto';
+// base: [x,y,z,largura,altura,profundidade] do cabelo rente; mais: volumes por cima
+function formaCorte(c){const base=[-.02,.055,0,.15,.13,.145],rente=[-.015,.062,0,.143,.11,.138],mais=[];
+ if(c=='americano'){mais.push([-.01,.165,0,.12,.065,.085],[.055,.185,0,.075,.06,.08]);return{base:rente,mais}}
+ if(c=='volumoso')[[.08,.17,0],[.07,.16,-.07],[.07,.16,.07],[0,.2,-.05],[0,.2,.05],[-.07,.19,0],[-.08,.16,-.09],[-.08,.16,.09],[.01,.15,-.12],[.01,.15,.12],[-.14,.11,-.05],[-.14,.11,.05],[-.15,.04,0],[-.11,.05,-.11],[-.11,.05,.11]].forEach(v=>mais.push([...v,.058,.055,.058]));
+ if(c=='raspado')return{base:rente,mais};
+ if(c=='moicano'){for(let i=0;i<7;i++){const a=(-.35+i*.42);mais.push([Math.cos(a)*.13,.03+Math.sin(a)*.17,0,.045,.055,.03])}return{base:null,mais}}
+ if(c=='social')mais.push([-.005,.148,-.03,.135,.045,.1],[.04,.15,.07,.09,.035,.05]);
+ if(c=='topete')mais.push([.04,.18,0,.09,.055,.09],[.095,.2,0,.06,.065,.075]);
+ if(c=='black')return{base:[-.055,.12,0,.19,.165,.19],mais};
+ if(c=='dreads')for(let i=0;i<13;i++){const a=(75+i*17.5)*Math.PI/180;mais.push([Math.cos(a)*.135-.01,-.01,Math.sin(a)*.14,.024,.13,.024],[Math.cos(a)*.09-.01,.15,Math.sin(a)*.09,.03,.045,.03])}
+ if(c=='coque')mais.push([-.08,.2,0,.07,.062,.07]);
+ if(c=='longo')mais.push([-.085,-.04,0,.085,.18,.14],[-.03,-.02,-.128,.055,.14,.035],[-.03,-.02,.128,.055,.14,.035]);
+ return{base,mais}}
+let nBonecos=0;const VARIADOS=['curto','topete','raspado','black','social','moicano','americano','dreads','volumoso'];
+function Boneco(){
+ const g=new THREE.Group();S.add(g);
+ const kimono=materialKimono(),pele=mat(0xd9a066),faixa=mat(0xffffff),cabelo=mat(0x222222),gola=materialKimono(),preto=mat(0x111111),branco=mat(0xffffff),olho=mat(0x151515);
+ kimono.side=THREE.DoubleSide;faixa.side=THREE.DoubleSide;
+ const osso=(m,r,geo=cil)=>{const o=malha(geo,m,0,0,0,g);o.userData.r=r;return o};
+ const junta=(m,r)=>{const o=malha(bola,m,0,0,0,g);o.scale.setScalar(r);return o};
+ const elip=(p,m,x,y,z,a,b,c)=>{const o=malha(bola,m,x,y,z,p);o.scale.set(a,b,c);return o};
+ // tronco: tudo dentro de um grupo que segue a direção do corpo
+ const T=new THREE.Group();g.add(T);
+ const jaqueta=malha(GEO.casaco,kimono,0,0,0,T);jaqueta.scale.set(.74,1,1.12);
+ const saia=malha(GEO.saia,kimono,0,-.02,0,T);saia.scale.set(.8,1,1.12);
+ const gi=new THREE.Group();T.add(gi);
+ const tubo=(pts,r,m)=>malha(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q))),20,r,8),m,0,0,0,gi);
+ tubo([[.03,.64,-.09],[.15,.55,-.075],[.17,.4,-.02],[.14,.24,.05],[.15,.14,.08]],.027,gola);
+ tubo([[.03,.64,.09],[.16,.55,.075],[.185,.4,.02],[.155,.24,-.05],[.165,.02,-.09],[.18,-.11,-.1]],.027,gola);
+ tubo([[.03,.64,-.09],[-.06,.65,0],[.03,.64,.09]],.027,gola);
+ const cinta=malha(GEO.cinta,faixa,0,.13,0,gi);cinta.scale.set(.8,1,1.14);
+ const listraM=mat(0xffffff);listraM.side=THREE.DoubleSide;const risco=malha(GEO.cinta,listraM,0,.13,0,gi);risco.scale.set(.812,.32,1.156);
+ const cx=(m,x,y,z,a,b,c,rx=0)=>{const o=malha(GEO.caixa,m,x,y,z,gi);o.scale.set(a,b,c);o.rotation.x=rx;return o};
+ cx(faixa,.16,.13,0,.05,.085,.09);cx(faixa,.172,.02,-.055,.022,.19,.05,.32);cx(faixa,.172,.02,.055,.022,.19,.05,-.32);
+ cx(preto,.174,-.035,.073,.026,.075,.054,-.32);
+ const graus=[0,1,2,3,4,5].map(i=>cx(branco,.19,-.01-i*.018,.064+i*.006,.008,.007,.052,-.32));
+ // cabeça e pescoço
+ const pescoco=osso(pele,.062),cab=new THREE.Group();g.add(cab);
+ elip(cab,pele,0,0,0,.14,.165,.135);elip(cab,pele,.138,-.015,0,.026,.034,.022);
+ const hair=elip(cab,cabelo,-.02,.055,0,.15,.13,.145);
+ const tufos=new THREE.Group(),bigodeM=new THREE.Group(),barbaM=new THREE.Group();cab.add(tufos,bigodeM,barbaM);
+ [[.08,.17,0],[.07,.16,-.07],[.07,.16,.07],[0,.2,-.05],[0,.2,.05],[-.07,.19,0],[-.08,.16,-.09],[-.08,.16,.09],[.01,.15,-.12],[.01,.15,.12],[-.14,.11,-.05],[-.14,.11,.05],[-.15,.04,0],[-.11,.05,-.11],[-.11,.05,.11]].forEach(v=>elip(tufos,cabelo,v[0],v[1],v[2],.058,.055,.058));
+ [-1,1].forEach(z=>elip(bigodeM,cabelo,.137,-.047,z*.025,.014,.011,.032));
+ elip(barbaM,cabelo,.055,-.118,0,.078,.052,.092);[-1,1].forEach(z=>elip(barbaM,cabelo,.035,-.07,z*.108,.045,.065,.027));
+ [-1,1].forEach(z=>{elip(cab,pele,0,0,z*.137,.028,.04,.016);elip(cab,olho,.128,.022,z*.05,.014,.017,.019);elip(cab,cabelo,.128,.055,z*.05,.014,.008,.032)});
+ elip(cab,olho,.128,-.066,0,.01,.007,.04);
+ // mãos (palma, 4 dedos, polegar) e pés descalços (calcanhar, planta, 5 dedos)
+ const maos=[-1,1].map(s=>{const h=new THREE.Group();g.add(h);elip(h,pele,0,.045,0,.035,.06,.052);
+  for(let i=0;i<4;i++)elip(h,pele,.006,.118-Math.abs(i-1.5)*.008,(i-1.5)*.025,.014,.04,.012);
+  const p=elip(h,pele,.022,.055,-s*.055,.016,.042,.016);p.rotation.x=-s*.6;return h});
+ const pes=[-1,1].map(s=>{const f=new THREE.Group();g.add(f);elip(f,pele,-.02,-.035,0,.06,.05,.052);elip(f,pele,.065,-.055,0,.11,.035,.062);
+  for(let i=0;i<5;i++){const r=.022-i*.0025;elip(f,pele,.17-i*.011,-.062,-s*(.042-i*.022),r*1.3,r,r*.85)}return f});
+ const membros=[0,1,2,3].map(i=>{const p=i>1,r=p?.098:.082;return{a:osso(kimono,r,GEO.braco),b:osso(kimono,p?.09:.068,GEO.ante),j:junta(kimono,p?.084:.069),ini:junta(kimono,p?.102:.092),pulso:osso(pele,p?.05:.042),boca:osso(gola,p?.096:.077)}});
+ function liga(o,a,b){const d=b.clone().sub(a),l=d.length();o.position.copy(a).addScaledVector(d,.5);o.scale.set(o.userData.r,l,o.userData.r);o.quaternion.setFromUnitVectors(UP,d.normalize())}
+ return{g,tronco:T,cabelo,kimono,pele,faixa,graus:0,sk:false,corte:VARIADOS[nBonecos++%VARIADOS.length],desenha(p,evita){
+  const zo=p[20]||0,hip=V(p[0],p[1],zo),ch=V(p[2],p[3],zo+(p.dz||0)),up=ch.clone().sub(hip),len=up.length();up.normalize();
+  const f=p[12],gv=(1-Math.max(-1,Math.min(1,f)))*Math.PI/2,abre=p[13],solto=p[14]>.5,noChao=p[15]>1,sk=this.sk;
+  const nf=V(up.y,-up.x,0).normalize().applyAxisAngle(up,gv),lado=new THREE.Vector3().crossVectors(nf,up);
+  const giroT=p.q?p.q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nf,up,lado));
+  T.position.copy(hip);T.quaternion.copy(giroT);T.scale.y=Math.max(.6,Math.min(1.1,len/.6));
+  this.marca?gola.color.set(this.marca):gola.color.copy(kimono.color).multiplyScalar(.82);preto.color.set(faixa.color.getHex()==0x111111?0xb01818:0x111111);
+  gi.visible=saia.visible=!sk;graus.forEach((o,i)=>o.visible=i<this.graus);
+  risco.visible=!sk&&!!this.listra;if(this.listra)listraM.color.set(this.listra);
+  const h=ch.clone().addScaledVector(up,.27);cab.position.copy(h);cab.quaternion.copy(giroT);
+  liga(pescoco,ch.clone(),h.clone().addScaledVector(up,-.08));
+  const c=corteDe(this.corte);tufos.visible=false;if(c!==this.feito){this.feito=c;if(this.extraCab)cab.remove(this.extraCab);const q=formaCorte(c),gr=this.extraCab=new THREE.Group();cab.add(gr);hair.visible=!!q.base;if(q.base){hair.position.set(q.base[0],q.base[1],q.base[2]);hair.scale.set(q.base[3],q.base[4],q.base[5])}q.mais.forEach(v=>elip(gr,cabelo,...v))}bigodeM.visible=!!this.bigode;barbaM.visible=!!this.barba;
+  membros.forEach((m,i)=>{
+   const perna=i>1,s=i%2?1:-1,L=perna?.56:.43;
+   const ini=(perna?hip:ch).clone();ini.z+=s*(perna?.11:.23);
+   const d=V(p[4+i*2],p[5+i*2],zo+(p[16+i]??s*(solto?(perna?.14:.31):perna?.25-abre*.4:.2))).sub(ini),dist=Math.max(.05,Math.min(d.length(),L*(p.reta&&perna?2:1.98)));d.normalize();
+   const fim=ini.clone().addScaledVector(d,dist);
+   const polo=perna?V(f*(1-abre),noChao?.1:.7,s*(solto?0:.3+abre*2)):V(-f,noChao?-.12:-.3,s*(solto?.15:1));
+   if(!perna&&this.gravata)polo.set(.5*Math.cos(gv),-1,s*.7);polo.addScaledVector(d,-polo.dot(d)).normalize();
+   const j=ini.clone().addScaledVector(d,dist/2).addScaledVector(polo,Math.sqrt(Math.max(0,L*L-dist*dist/4)));
+   if(evita&&!(fin&&!perna)){empurra(j,perna?0:.05,evita);empurra(fim,.02,evita)}
+   const corte=j.clone().lerp(fim,perna?.86:.76);
+   m.b.material=m.boca.material=sk&&!perna?pele:kimono;m.boca.visible=!sk;
+   liga(m.a,ini,j);liga(m.b,j,corte);liga(m.boca,j.clone().lerp(corte,.88),corte);liga(m.pulso,j.clone().lerp(corte,.9),fim);
+   m.ini.position.copy(ini);m.j.position.copy(j);
+   if(perna){const pe=pes[i-2];pe.position.copy(fim);const cima=j.clone().sub(fim).normalize(),frente=new THREE.Vector3(Math.cos(gv),0,-Math.sin(gv));frente.addScaledVector(cima,-frente.dot(cima));if(frente.lengthSq()<.01)frente.set(0,1,0).addScaledVector(cima,-cima.y);frente.normalize();pe.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(frente,cima,new THREE.Vector3().crossVectors(frente,cima)))}
+   else{const mao=maos[i];mao.position.copy(fim);mao.quaternion.setFromUnitVectors(UP,fim.clone().sub(j).normalize());mao.rotateY(gv)}
+  });
+ }}
+}
+// pose: quadril, peito, mão1, mão2, pé1, pé2, frente, pernas abertas
+const P=(a,f=1,abre=0,solto=0)=>[...a,f,abre,solto];
+const POS={
+ pe:[P([-.75,1,-.55,1.62,-.2,1.4,-.25,1.2,-.95,.05,-.45,.05]),P([.75,1,.55,1.62,.2,1.4,.25,1.2,.45,.05,.95,.05],-1)],
+ guarda:[P([-.35,.6,-.15,1.3,.25,.6,.3,.55,-.9,.1,-.8,.1]),P([.25,.3,1,.28,.1,.9,.3,1,-.55,.6,-.5,.7],-1,.5)],
+ lado:[P([-.15,.5,.55,.65,1.2,.2,.95,.2,-1,.1,-.7,.1]),P([.3,.22,1,.22,.6,.85,.8,.75,-.35,.08,-.25,.08],-1)],
+ montada:[P([.08,.62,.02,1.16,.28,.86,.42,.82,-.62,.09,.48,.09],1,.12,1),P([.30,.20,.18,.30,-.34,.52,.34,.48,.72,.08,.94,.08],-1,.08,1)],
+ costas:[P([-.2,.3,-.2,1.05,.3,.95,.3,1.05,.6,.3,.55,.35],1,.3),P([.2,.3,.2,1.05,.5,1,.35,1.1,1.1,.1,1,.1],1)]
+};
+// finalizações: [atacante, defensor]
+const SUB={
+ armlock:[P([-.35,.22,.2,.28,.7,.42,.7,.32,-.95,.16,-.9,.1],1,.12),P([.72,.24,.92,.88,.45,.5,.5,.38,.55,.08,1.1,.08],-1,.08)],
+ triangulo:[P([-.1,.55,-.8,.2,.1,.8,-.3,.6,.2,.95,.05,1.05],1,1),P([.75,.5,.25,.85,-.3,.6,.4,.3,1.4,.1,1.2,.1],-1)],
+ pe:[P([-.5,.22,-.95,.8,0,.5,-.05,.45,.55,.3,.3,.15],1,.3),P([.6,.22,1.3,.25,.6,.6,1,.6,-.05,.5,.1,.1],-1)],
+ guilhotina:[P([-.4,.95,-.35,1.62,-.05,.95,-.1,.9,-.8,.05,-.2,.05]),P([.6,.85,.05,.95,-.35,1,-.2,.7,.5,.05,.95,.05],-1)],
+ mataleao:[P([-.2,.3,-.15,1.05,.3,1.2,.15,1.15,.65,.3,.6,.35],1,.3),P([.2,.3,.2,.95,.3,1.2,.25,1.15,1.1,.1,1,.1],1)],
+ kimura:[P([0,.5,.55,.8,.85,.55,.8,.6,-.9,.1,-.5,.1]),P([.3,.22,1,.22,.85,.55,.6,.4,-.35,.08,-.25,.08],-1)],
+ omoplata:[P([.1,.6,-.6,.25,.3,.6,-.4,.6,.75,.85,.55,.75],1,.6),P([.9,.55,.45,.6,.1,.4,.5,.1,1.5,.1,1.3,.1],-1)],
+ ezequiel:[P([.5,.55,.85,.95,1.45,.4,1.3,.4,.15,.1,.2,.1],1,-.5),P([.35,.2,1.1,.2,1,.6,1.25,.55,-.45,.08,-.3,.08],-1)]
+};
+// posições em 3D: [quadril,peito,mão1,mão2,pé1,pé2], frente, abertura, z das mãos e pés, z do corpo
+const Q=(a,f=1,abre=0,z=[-.2,.2,-.22,.22],zo=0)=>[...a,f,abre,0,0,...z,zo];
+const CHAO=Q([.05,.2,.65,.2,.35,.62,.4,.6,-.55,.08,-.42,.08],-1,.1,[-.24,.24,-.3,.3]);
+const MONT=Q([.05,.46,.2,1.03,.48,.42,.5,.42,-.38,.08,-.34,.08],1,.3,[-.14,.14,-.42,.42]);
+const LADO=Q([.02,.2,.62,.2,.55,.55,.3,.5,-.7,.08,-.55,.08],-1,.1,[-.2,.2,-.2,.25]);
+const PASS=Q([.12,.46,.66,.48,1.02,.1,.5,.12,-.45,.08,-.25,.08],1,.5,[-.3,.36,-.34,.34]);
+Object.assign(POS,{
+ pe:[Q([-.58,1,-.45,1.58,.02,1.42,-.02,1.18,-.82,.07,-.36,.07],1,0,[-.14,.12,-.22,.22]),Q([.58,1,.45,1.58,-.02,1.36,.02,1.12,.36,.07,.82,.07],-1,0,[.1,-.14,-.22,.22])],
+ guarda:[Q([-.32,.5,-.2,1.08,.2,.5,.2,.5,-.82,.08,-.8,.08],1,.35,[-.14,.14,-.34,.34]),Q([.14,.24,.74,.22,.02,.88,.02,.88,-.55,.6,-.55,.5],-1,.95,[-.16,.16,-.05,.07])],
+ lado:[PASS,LADO],
+ montada:[MONT,CHAO],
+ costas:[Q([-.3,.24,-.36,.83,.14,.72,.1,.9,.4,.18,.42,.18],1,.55,[-.1,.13,-.17,.17]),Q([.04,.24,-.02,.82,.16,.86,.18,.8,.82,.08,.9,.08],1,.25,[-.1,.1,-.34,.34])]
+});
+Object.assign(SUB,{
+ armlock:[Q([.12,.3,-.4,.2,.12,.66,.14,.6,.2,.3,.5,.4],1,.15,[-.04,.06,-.42,-.3],.42),Q([.75,.2,.15,.2,.14,.68,.55,.1,1.3,.08,1.4,.08],-1,.1,[.2,-.2,-.25,.2])],
+ voador:[Q([.05,1.05,-.42,.82,.26,1.36,.26,1.3,.55,1.55,.5,1.05],1,.3,[-.02,.04,-.2,-.25],.3),Q([.72,1,.6,1.56,.18,1.38,.4,1.1,.5,.07,.95,.07],-1,0,[.28,-.2,-.2,.2])],
+ triangulo:[Q([-.18,.42,-.74,.2,.05,.8,.1,.7,.36,.94,.3,.82],1,.75,[-.14,.14,.08,-.1]),Q([.55,.48,.2,.84,-.18,.45,.4,.1,1.02,.08,1.08,.08],-1,.1,[.1,-.3,-.25,.25])],
+ pe:[Q([-.3,.2,-.78,.55,.02,.42,.06,.4,.32,.35,.2,.14],1,.45,[-.06,.08,-.24,.02]),Q([.52,.2,1.04,.5,.85,.1,.9,.1,0,.4,.12,.08],-1,.2,[-.32,.32,-.06,.35])],
+ guilhotina:[Q([-.34,1,-.26,1.56,.06,1.14,.08,1.24,-.62,.07,-.14,.07],1,0,[-.12,.1,-.24,.24]),Q([.56,.92,.06,1.14,-.32,1,-.28,.92,.42,.07,.9,.07],-1,0,[.26,-.26,-.22,.22])],
+ mataleao:[Q([-.3,.24,-.34,.83,.08,1.02,-.16,1.1,.4,.18,.42,.18],1,.55,[.06,-.04,-.17,.17]),Q([.04,.24,-.02,.82,.1,1,.12,.96,.82,.08,.9,.08],1,.25,[-.12,.12,-.34,.34])],
+ kimura:[Q([.12,.46,.66,.52,.98,.38,.98,.34,-.45,.08,-.25,.08],1,.5,[.16,.26,-.34,.34]),Q([.02,.2,.62,.2,.98,.4,.3,.45,-.7,.08,-.55,.08],-1,.1,[.22,-.2,-.2,.25])],
+ americana:[Q([.12,.46,.66,.48,1.08,.14,1,.18,-.45,.08,-.25,.08],1,.5,[.3,.18,-.34,.34]),Q([.02,.2,.62,.2,1.1,.14,.3,.45,-.7,.08,-.55,.08],-1,.1,[.3,-.2,-.2,.25])],
+ omoplata:[Q([-.08,.3,-.4,.78,.2,.45,.24,.4,.52,.42,.4,.1],1,.6,[.02,.14,-.12,.3]),Q([.72,.46,.22,.22,-.05,.36,.2,.08,1.15,.08,1.25,.08],-1,.1,[.06,-.34,-.24,.24])],
+ ezequiel:[Q([.05,.44,.5,.7,.92,.34,.86,.36,-.38,.08,-.34,.08],1,.35,[-.12,.12,-.42,.42]),Q([.05,.2,.65,.2,.8,.46,.74,.44,-.55,.08,-.42,.08],-1,.1,[-.14,.14,-.3,.3])]
+});
+// golpes: nome, resultado, chance, fôlego, pontos, quem fica por cima (1 eu, 0 outro), finalização
+const G=(n,to,ch,custo,pts=0,cima=1,sub)=>({n,to,ch,custo,pts,cima,sub});
+const F=(n,sub,ch,custo=20)=>G(n,null,ch,custo,0,1,sub);
+const M={
+ pe:[G('Queda','lado',.65,15,2),G('Puxar guarda','guarda',.95,5,0,0),F('Guilhotina','guilhotina',.3),F('Armlock voador','voador',.18,35)],
+ guarda1:[G('Passar guarda','lado',.7,12,3),F('Chave de pé','pe',.3)],
+ guarda0:[G('Raspagem','montada',.45,15,2),F('Triângulo','triangulo',.45),F('Armlock','armlock',.4),F('Omoplata','omoplata',.35)],
+ lado1:[G('Montar','montada',.6,12,4),F('Kimura','kimura',.4)],
+ lado0:[G('Repor guarda','guarda',.55,10,0,0)],
+ montada1:[G('Pegar as costas','costas',.6,12,4),F('Armlock','armlock',.5),F('Ezequiel','ezequiel',.4)],
+ montada0:[G('Escapar','guarda',.45,14,0,0)],
+ costas1:[F('Mata-leão','mataleao',.55)],
+ costas0:[G('Escapar','guarda',.45,14)]
+};
+const LUT=[['Bia Trovão',0xf2f2f2,0xc68642,'folego'],['Caio Rocha',0x1f4fa8,0xf1c27d,'queda'],['Duda Sombra',0x222228,0x8d5524,'sub'],['Zeca Muralha',0x2e7d4f,0xe0ac69,'defesa']];
+const BONUS={folego:'mais fôlego',queda:'troca posição melhor',sub:'finaliza melhor',defesa:'defende melhor'};
+const bon=[Boneco(),Boneco()];
+let eu=0,dif=1,pos='pe',topo=0,fin=null,st,livre=false,vivo=false,mira=null,aperto=null,cur=null;
+function alvo(){
+ if(fin){const a=SUB[fin.sub];return ladeia(a,fin.quem)}
+ return ladeia(POS[pos],topo)
+}
+function ladeia(par,quem){ // quem = lutador no papel 0
+ const r=[];r[quem]=par[0].slice();r[1-quem]=par[1].slice();
+ if(quem==1)r.forEach(p=>{for(let i=0;i<12;i+=2)p[i]=-p[i];p[12]=-p[12]});
+ return r}
+function opcoes(q){const k=pos=='pe'?'pe':pos+(topo==q?1:0);return M[k]}
+function hud(){
+ $('hud').innerHTML=st.map((s,i)=>`<div><b>${s.n}</b> ${s.pts} pts<div class="barra"><b style="width:${s.f/s.max*100}%"></b></div></div>`).join('')}
+function botoes(){
+ const b=$('baixo');b.innerHTML='';if(!vivo)return;const fila=document.createElement('div');fila.className='fila';b.append(fila);
+ [...opcoes(0),{n:'Respirar',descanso:true}].forEach(m=>{const x=document.createElement('button');x.textContent=m.n;x.disabled=!livre||(!m.descanso&&st[0].f<m.custo);x.onclick=()=>m.descanso?descansa(0):mirar(m);fila.append(x)})}
+function titulo(t){$('nome').textContent=t;clearTimeout(titulo.t);titulo.t=setTimeout(()=>$('nome').textContent='',1400)}
+// diferença de faixa: 2 ou mais acima complica; contra preta/coral é quase impossível
+const acima=()=>duel?duel.r-save.faixa:0,muroPreto=()=>acima()>=2&&duel.r>=8;
+const zonaVerde=()=>nivelBarra().z*(muroPreto()?.15:acima()>=2?.45:1),erroVerde=()=>muroPreto()?0:acima()>=2?.3:.7;
+// cliques por segundo que o oponente "faz" na barra vermelha
+const ritmoRival=()=>{const d=acima(),cps=muroPreto()?11:d>=2?7:d==1?5:d==0?3.5:2.5,clique=7*(duel?Math.min(1.25,duel.meu):1)+(tem('Força')?2:0)+(hist?save.st.f*.15:0);return cps*[.85,1,1.15][dif]*clique};
+function mirar(m){
+ livre=false;const b=$('baixo');b.innerHTML='<div id="mira" class="barra"><b></b></div><button class="go">Agora!</button>';
+ mira={t:0};$('mira').style.setProperty('--z',zonaVerde()*100+'%');const vai=()=>{if(!mira)return;const x=(Math.sin(mira.t*2.4)+1)/2;mira=null;b.innerHTML='';tenta(0,m,Math.abs(x-.5)<=zonaVerde()/2?1.35:erroVerde())};const bt=b.querySelector('button');bt.onpointerdown=bt.onclick=vai}
+function descansa(q){livre=false;st[q].f=Math.min(st[q].max,st[q].f+30);titulo(st[q].n+' respira');hud();botoes();passa(q)}
+function tenta(q,m,timing){
+ const s=st[q],o=st[1-q];s.f-=m.custo;titulo(m.n);
+ let c=m.ch*timing*(1+(o.f<30?.3:0));
+ const passagem=q==0&&m.n=='Passar guarda';if(passagem)c+=(s.tent||0)*.12;
+ if(q==0){if(s.b.includes('sub')&&m.sub)c*=1.2;if(s.b.includes('queda')&&!m.sub)c*=1.15}
+ else{c*=[.75,1,1.2][dif]*(hist&&faixaDe(save.nivel).b>4?1.2:1);if(o.b.includes('defesa'))c*=.8}
+ if(q==1&&(m.n=='Repor guarda'||m.n=='Escapar'))c*=.55;
+ if(q==0&&hist)c*=1+save.st.t*.01;
+ if(passagem)s.tent=Math.random()>c?(s.tent||0)+1:0,c=s.tent?0:1;
+ if(c<1&&(c===0||Math.random()>c)){setTimeout(()=>{titulo('Defendeu!');passa(q)},600);hud();botoes();return}
+ if(m.sub){fin={sub:m.sub,quem:q};aperto={q,v:0,rival:0,t:0};
+  const b=$('baixo');b.innerHTML=`<p>${q==0?'Toque rápido para finalizar!':'Toque rápido para escapar!'}</p><small>Você</small><div class="barra"><b id="forca" style="background:#f2c618"></b></div><small>Oponente</small><div class="barra"><b id="rival" style="background:#e5383b"></b></div><button class="go">Força!</button>`;
+  b.querySelector('button').onpointerdown=()=>{if(aperto)aperto.v+=7}}
+ else{if(passagem)o.preso=true;if(m.to!='guarda'||m.cima)s.pts+=m.pts;pos=m.to;topo=m.cima?q:1-q;hud();botoes();setTimeout(()=>passa(q),1100)}
+}
+function passa(q){
+ if(!vivo)return;
+ if(q==1){livre=true;botoes();return}
+ setTimeout(()=>{if(!vivo)return;const s=st[1];s.f=Math.min(100,s.f+6);
+  const l=opcoes(1).filter(m=>s.f>=m.custo&&!(s.preso&&m.n=='Repor guarda'));s.preso=false;
+  if(!l.length||(s.f<25&&Math.random()<.6))return descansa(1);
+  tenta(1,escolheRival(l),1)},900)}
+function fimAperto(venceu){
+ const q=aperto.q,ganhou=(q==0)==venceu;aperto=null;$('baixo').innerHTML='';
+ if(ganhou){vivo=false;const b=$('baixo');b.innerHTML=`<h1>${st[q].n} finalizou!</h1><button class="go">Voltar ao lobby</button>`;
+  b.querySelector('button').onclick=()=>{b.innerHTML='';$('hud').hidden=true;$('lobby').hidden=false}}
+ else{titulo('Escapou!');fin=null;passa(q)}}
+const FX=[['branca','#fff'],['azul','#1f5fd0'],['roxa','#8a3cc4'],['marrom','#8a5a36'],['preta','#000']];
+const DICAS=['Respire: sem fôlego, nem o melhor golpe sai.','Aperte “Agora!” com o marcador no verde.','Errou a passagem? A próxima tentativa fica mais fácil.'];
+let carga=0;const tm=setInterval(()=>{carga+=1;$('prog').style.width=carga+'%';const f=FX[Math.min(4,carga/20|0)];$('prog').style.backgroundColor=f[1];$('grau').textContent='Faixa '+f[0]+', '+carga+'%';$('dica').textContent=DICAS[Math.min(2,carga/34|0)];
+ if(carga>=100){clearInterval(tm);$('dica').textContent='Oss! Bora pro tatame.';const b=$('comecar');b.disabled=false;b.textContent='Começar';b.onclick=()=>{$('load').hidden=true;$('lobby').hidden=false}}},45);
+const rel=new THREE.Clock();
+// Declaradas antes do primeiro frame: o loop de renderização começa ainda no carregamento.
+var treinoAnim=null,treinoFrame=null,treinoRunners=[];
+function quadro(){
+ requestAnimationFrame(quadro);const dt=Math.min(rel.getDelta(),.05),t=rel.elapsedTime;
+ const a=alvo();if(!cur)cur=a.map(p=>p.slice());
+ const k=1-Math.exp(-dt*5);
+ cur.forEach((p,i)=>{p.forEach((v,j)=>p[j]=v+(a[i][j]-v)*k);const d=p.slice();d[1]+=Math.sin(t*2+i*2)*.012;d[3]+=Math.sin(t*2+i*2)*.02;if(aperto){d[2]+=Math.sin(t*25+i)*.015}
+  // Animações de aquecimento: polichinelo e fuga de quadril com poses articuladas.
+  if(typeof treinoAnim!=='undefined'&&treinoAnim&&i===0){const ph=(Math.sin(t*7)+1)/2;
+   if(treinoAnim.kind==='jump'){const open=(Math.sin(t*7)+1)/2;d.splice(0,15,0,1,0,1.62,-(.32+open*.48),1.05+open*.78,(.32+open*.48),1.05+open*.78,-(.16+open*.32),.05,(.16+open*.32),.05,1,open,0)}
+   else if(treinoAnim.kind==='hip'){const lift=(Math.sin(t*5)+1)/2;d.splice(0,15,0,.32+lift*.13,-.08,.5+lift*.08,-.5,.22,.5,.22,-.62+lift*.16,.06,.62-lift*.16,.06,1,.12,1)}
+   else if(treinoAnim.kind==='run'){bon[0].g.position.set(Math.cos(t*1.45)*3.15,0,Math.sin(t*1.45)*3.15);bon[0].g.rotation.y=-t*1.45+Math.PI/2;const walk=andar(t*8);d.splice(0,15,...walk)}
+  }else if(i===0&&typeof treinoAnim!=='undefined'&&(!treinoAnim||treinoAnim.kind!=='run')){bon[0].g.position.set(0,0,0);bon[0].g.rotation.y=0}
+  bon[i].desenha(d)});
+  if(typeof treinoAnim!=='undefined'&&treinoAnim&&treinoAnim.kind==='run'&&typeof treinoRunners!=='undefined'){treinoRunners.forEach((r,i)=>{const ang=t*1.45+i*Math.PI*2/treinoRunners.length;r.g.visible=true;r.g.position.set(Math.cos(ang)*3.15,0,Math.sin(ang)*3.15);r.g.rotation.y=-ang+Math.PI/2;r.desenha(andar(t*8+i*1.4))})}else if(typeof treinoRunners!=='undefined'){treinoRunners.forEach(r=>{r.g.visible=false;r.g.position.set(0,0,0)})}
+ 
+ if(mira){mira.t+=dt;const e=document.querySelector('#mira b');if(e)e.style.left=(Math.sin(mira.t*2.4)+1)*49+'%'}
+ if(aperto){aperto.t+=dt;aperto.v-=dt*(aperto.q==0?16+dif*7:14+dif*7);$('forca').style.width=Math.max(0,Math.min(100,aperto.v))+'%';
+  if(aperto.v>=100)fimAperto(true);else if(aperto.v<=0||aperto.t>5)fimAperto(false)}
+ if(typeof treinoAnim!=='undefined'&&treinoAnim&&treinoAnim.kind==='run'){
+  C.position.lerp(V(0,11,.015),Math.min(1,k*1.8));C.lookAt(0,0,0);
+ }else{const ang=fin?Math.sin(t*.6)*.6:0,d=(C.aspect<1?5.6:4.4)-(fin?.8:0);
+  C.position.lerp(V(Math.sin(ang)*d,2.1,Math.cos(ang)*d),k);C.lookAt(0,.7,0)}R.render(S,C)}
+C.position.set(0,2.1,6);quadro();
+const arena=S.children.filter(o=>o.isMesh);
+const BELTS=[['Branca','#fff'],['Cinza','#999'],['Amarela','#f2c618'],['Laranja','#e8781a'],['Verde','#23914a'],['Azul','#1f5fd0'],['Roxa','#6b2fa0'],['Marrom','#6b4226'],['Preta','#111'],['Coral','#c1121f']];
+const KIM={Branco:0xf2f2f2,Azul:0x1f4fa8,Preto:0x222228};
+const TRAITS=['Força','Resistência','Velocidade'];
+let save={cab:'#3b2414',kim:'Branco',traits:['Força','Velocidade'],bon:'sub',dif:1,nivel:1,hist:false,st:{f:0,r:0,v:0,t:0}};
+const PADRAO=JSON.stringify(save),iniciaPontos=()=>{if(save.livres===undefined)save.livres=Math.max(0,save.nivel*2+(save.bonus||0)-Object.values(save.st||{}).reduce((a,b)=>a+b,0))},memoria={},chave=n=>n>1?'fb'+n:'fb';
+const ler=n=>{try{return JSON.parse(localStorage.getItem(chave(n))||memoria[n]||'null')}catch(e){return null}};
+let slot=1;try{slot=+localStorage.getItem('fb_slot')||1}catch(e){}
+Object.assign(save,ler(slot));iniciaPontos();
+// Calendário persistente da carreira: a história começa numa segunda-feira.
+if(!save.dataInicio)save.dataInicio='2026-01-05T12:00:00';if(!save.horaJogo)save.horaJogo=19*60+30;if(!save.diaSemana)save.diaSemana=0;if(!save.aulasFeitas)save.aulasFeitas=0;if(!save.lutasDoDia)save.lutasDoDia=0;if(!save.etapaAula)save.etapaAula=0;if(!save.diasCarreira)save.diasCarreira=0;
+const grava=()=>{const v=ler(slot),sem=o=>JSON.stringify({...o,t:0});if(!v||sem(v)!=sem(save))save.t=Date.now();window.nuvem?.();const j=JSON.stringify(save);memoria[slot]=j;try{localStorage.setItem(chave(slot),j);localStorage.setItem('fb_slot',slot)}catch(e){}};
+const INI=[1,10,20,30,40,50,70,90,140,160];
+if(save.faixa===undefined){let b=0;while(b<8&&save.nivel>=INI[b+1])b++;save.faixa=b}
+// faixas com ponta: Cinza, Amarela, Laranja e Verde passam por branca -> lisa -> preta
+const listraDe=()=>{const b=save.faixa;if(!(b>0&&b<5))return null;faixaDe(save.nivel);const p=save.nivel-save.base;return p<4?'#fff':p<7?null:'#111'};
+const nomeListra=()=>({'#fff':' com branca','#111':' com preta'})[listraDe()]||'';
+const faixaDe=n=>{const b=save.faixa;if(save.baseDe===undefined){save.baseDe=b;save.base=Math.min(save.nivel,b?INI[b]:0)}else if(save.baseDe!==b){save.baseDe=b;save.base=save.nivel}
+ const graus=Math.max(0,Math.min(b>=8?6:4,Math.floor((n-save.base)/(b>=8?10:2))));return{b,graus,nome:BELTS[b][0],cor:BELTS[b][1]}};
+M.pe.push(G('Baiana','lado',.5,18,2),G('Arm drag','costas',.35,15,4));
+M.montada1.push(F('Americana','americana',.45));
+const ARVORE=[];
+// id,categoria,ícone,nome,nível,requer,golpes,descrição,coluna,linha
+const HAB=[
+['folego1','c','🫁','Fôlego',1,null,[],'+10 de fôlego nas lutas.',1,0],
+['montada','c','⛰️','Montada',3,'folego1',['Montar','Americana'],'Montar no adversário e usar a americana.',0,1],
+['joelho','c','🦵','Joelho na barriga',5,'folego1',['Joelho na barriga'],'Pressão com o joelho vindo do controle lateral.',2,1],
+['ezequiel','c','🧣','Ezequiel',12,'montada',['Ezequiel'],'Estrangulamento com a manga na montada.',0,2],
+['folego2','c','🔥','Gás de campeão',10,'joelho',[],'+10 de fôlego nas lutas.',2,2],
+['baiana','c','🌀','Baiana',14,'folego2',['Baiana'],'Queda agarrando as duas pernas.',1,3],
+['voador','c','🦅','Armlock voador',25,'folego2',['Armlock voador'],'Armlock saltando, a partir da luta em pé.',2,3],
+['guarda','m','🛡️','Guarda fechada',1,null,['Puxar guarda'],'Puxar para a guarda tradicional, de pernas fechadas.',1,0],
+['aberta','m','👐','Guarda aberta',4,'guarda',['Abrir guarda'],'Pés no quadril para raspar e atacar.',0,1],
+['meia','m','🔗','Guarda lateral (meia)',6,'guarda',['Fechar meia-guarda'],'Prende uma perna do adversário.',2,1],
+['raspagem','m','🔄','Raspagem',8,'aberta',['Raspagem','Raspagem de tesoura'],'Inverte a posição e vai por cima.',0,2],
+['triangulo','m','🔺','Triângulo',12,'meia',['Triângulo'],'Estrangulamento com as pernas.',2,2],
+['armdrag','m','↪️','Arm drag',16,'raspagem',['Arm drag'],'Puxa o braço e toma as costas.',0,3],
+['omoplata','m','🪢','Omoplata',20,'triangulo',['Omoplata'],'Chave de ombro com as pernas.',2,3],
+['defesa1','s','🧱','Casca grossa',1,null,[],'O adversário acerta 7% menos.',1,0],
+['armlock','s','💪','Armlock',4,'defesa1',['Armlock'],'Chave de braço.',0,1],
+['guilhotina','s','🪓','Guilhotina',6,'defesa1',['Guilhotina','Estrangulamento'],'Estrangulamento pela frente.',2,1],
+['kimura','s','🔧','Kimura',7,'armlock',['Kimura'],'Chave de ombro com as mãos.',0,2],
+['costas','s','🎒','Pegar as costas',8,'guilhotina',['Pegar as costas','Ir pras costas'],'A posição mais dominante.',2,2],
+['chave','s','🦶','Chave de pé',15,'kimura',['Chave de pé'],'Finalização no pé.',0,3],
+['mataleao','s','🦁','Mata-leão',10,'costas',['Mata-leão','Estrangular com a gola'],'Estrangulamento pelas costas.',2,3]];
+const CAT={c:['Condicionamento','#f08a24',0],m:['Mobilidade','#2f8fe0',1],s:['Sobrevivência','#33b36b',2]};
+const tenho=id=>(save.habs||[]).includes(id),custo=h=>h[9]<2?1:h[9]===2?5:10,
+ pontos=()=>4+(save.nivel-1)+2*(save.faixa||0)-(save.habs||[]).reduce((t,id)=>{const h=HAB.find(x=>x[0]===id);return t+(h?custo(h):0)},0);
+function libera(id){const h=HAB.find(x=>x[0]===id);if(!h||tenho(id)||pontos()<custo(h)||save.nivel<h[4]||h[5]&&!tenho(h[5]))return false;(save.habs=save.habs||[]).push(id);grava();return true}
+const BASE=['Queda','Puxar guarda','Passar guarda','Montar','Repor guarda','Escapar','Americana'];
+const sabe=n=>{const h=HAB.find(x=>x[6].includes(n));return !h||tenho(h[0])};
+let modo='lobby',hist=false,turnos=0,rival='';
+const tem=t=>hist&&save.traits.includes(t);
+const _op=opcoes;opcoes=q=>hist?_op(q).filter(m=>sabe(m.n)):_op(q);
+const extra=[];const npc=i=>extra[i]||(extra[i]=Boneco());
+const emPe=(x=0,f=0)=>{const s=Math.sin(f),c=Math.cos(f);return P([x,1,x,1.62,x+.2+s*.2,1.05,x-.1-s*.2,1.05,x+s*.35,.05+Math.max(0,c*s)*.2,x-s*.35,.05+Math.max(0,-c*s)*.2])};
+const andar=fase=>{const pe=d=>{const u=(((fase/6.283+d)%1)+1)%1;if(u<.6)return[.3-u,.05];const k=(u-.6)/.4;return[-.3+.6*k*k*(3-2*k),.05+.14*Math.sin(Math.PI*k)]};
+ const a=pe(0),b=pe(.5),y=1.08+.02*Math.cos(fase*2);return P([0,y,.07,y+.61,-a[0]*.75+.04,.8+Math.abs(a[0])*.15,-b[0]*.75+.04,.8+Math.abs(b[0])*.15,...a,...b],1,0,1)};
+let passo=0,giro=0,gira=0;
+const MARCAS={dragon:{n:'Red Dragon (entrada)',preco:300,cor:'#c1121f'},atama:{n:'Atama (muito bom)',preco:700,cor:'#1f5fd0'},koral:{n:'Koral (o melhor)',preco:650,cor:'#e8781a'}};
+let bate=null,arb=null,lojaPerto=false,casaPerto=false,portaPerto=false,esperaPerto=false;
+function viste(b,cab,kim,pele,fx){b.cabelo.color.set(cab);b.kimono.color.set(kim);b.pele.color.set(pele);b.faixa.color.set(fx);b.listra=null;b.graus=0;b.sk=false;b.marca=null}
+function meu(){viste(bon[0],save.cab,KIM[save.kim],0xd9a066,faixaDe(save.nivel).cor);bon[0].corte=save.corte||'curto';bon[0].bigode=save.bigode;bon[0].barba=save.barba;bon[0].graus=faixaDe(save.nivel).graus;bon[0].marca=MARCAS[save.marca]?.cor||null;bon[0].listra=listraDe()}
+const cidade=new THREE.Group();S.add(cidade);
+const bloco=(w,hh,d,c,x,y,z)=>malha(new THREE.BoxGeometry(w,hh,d),mat(c),x,y,z,cidade);
+bloco(72,.1,52,0x4e8a4a,0,-.12,0);[-14,0,14].forEach(z=>bloco(72,.1,2.4,0x555b66,0,-.08,z));[-18,0,18].forEach(x=>bloco(2.4,.1,52,0x555b66,x,-.075,0));
+const casa=(x,z,c,t,i=0)=>{const rua=z>7?14:z<-7?-14:0,face=z>rua?-1:1,fr=z+face*1.025;bloco(2.6,1.8,2,c,x,.9,z);bloco(2.82,.12,2.18,0xffffff,x,1.78,z);const o=malha(new THREE.ConeGeometry(2.05,1.12,4),mat(t),x,2.34,z,cidade);o.rotation.y=Math.PI/4;bloco(.58,1.02,.09,0x553522,x,.51,fr);bloco(.64,.1,.12,0x9b704c,x,1.04,fr);[-.77,.77].forEach(wx=>{bloco(.57,.58,.09,0xeee4d0,x+wx,1.18,fr);bloco(.45,.43,.035,[0x7bb7d8,0x8ec7d9,0x668eaa][i%3],x+wx,1.18,fr+face*.055);bloco(.06,.62,.12,0xf4ead5,x+wx,1.18,fr+face*.08);bloco(.62,.06,.12,0xf4ead5,x+wx,1.18,fr+face*.08)});bloco(.9,.09,.35,0xb5a18a,x,.08,z+face*1.15);if(i%3===0)bloco(.18,.85,.18,0x7a4b2b,x+1.05,1.1,z-.55)};
+const CASAS=[[-9,4],[-9,-5],[-4,-5],[3,5],[9,5],[-4,6]];
+[-28,-23,-13,13,23,28].forEach(x=>{CASAS.push([x,5]);if(x!=13)CASAS.push([x,-5])});
+[-28,-23,-13,-8,-3,3,8,13,23,28].forEach(x=>[-19,-10,10,19].forEach(z=>CASAS.push([x,z])));
+CASAS.splice(CASAS.findIndex(c=>c[0]==-9&&c[1]==-5),1);
+CASAS.forEach(([x,z])=>{const rua=z>7?14:z<-7?-14:0,f=z>rua?-1:1,a=z+f,b=rua-f*1.2;bloco(.9,.1,Math.abs(a-b),0xb9bcc2,x,-.068,(a+b)/2)});
+CASAS.forEach(([x,z],i)=>casa(x,z,[0xe8d5a8,0xc9d8e8,0xe8b4a0,0xd6e3b0][i%4],[0xb8342f,0x7a4a3a,0x35507a][i%3],i));
+// Casa do protagonista: varanda, caminho de entrada e placa própria para reconhecê-la.
+bloco(1.55,.14,.75,0x8b6548,-9,.12,2.55);bloco(1.8,.12,.95,0xb58a5b,-9,.25,2.55);bloco(1.45,.12,.75,0x7a4a2d,-9,1.62,2.62);bloco(1.5,.1,.78,0x7a4a2d,-9,1.7,2.62);bloco(1.15,.34,.1,0x17385a,-9,2.12,2.91);bloco(.95,.2,.08,0xf2b632,-9,2.12,2.97);bloco(.1,.1,.08,0xffffff,-9,2.12,3.02);[-9.75,-8.25].forEach(x=>{malha(new THREE.CylinderGeometry(.045,.06,.55,7),mat(0x765033),x,.28,2.35,cidade);malha(new THREE.SphereGeometry(.22,8,7),mat(0x3a8a4d),x,.62,2.35,cidade)});[-9,-8.5,-8,-7.5,-7].forEach(x=>bloco(.14,.08,.14,0xc8b58d,x,.03,1.8));
+bloco(4.4,2.4,2.4,0xf4f4f4,8,1.2,-5);bloco(4.6,.6,2.6,0x1f4fa8,8,2.6,-5);bloco(1.2,1.4,.05,0x111111,8,.7,-3.78);
+// Fachada da academia: letreiro, vitrine, colunas e tatame visível pela entrada.
+bloco(3.2,.22,.12,0xf2b632,8,2.05,-3.76);bloco(1.35,.28,.08,0x102a49,8,2.48,-3.72);bloco(.9,.9,.08,0x75b7d8,6.65,1.12,-3.72);bloco(.9,.9,.08,0x75b7d8,9.35,1.12,-3.72);bloco(.12,1.15,.16,0xf2b632,6.25,1.12,-3.8);bloco(.12,1.15,.16,0xf2b632,9.75,1.12,-3.8);bloco(1.3,.08,.5,0x9da9b5,8,.08,-3.45);bloco(4.9,.12,2.8,0x17385a,8,2.95,-5);
+// Calçadas, postes e árvores para dar escala à rua.
+[-26,-16,-6,4,14,24].forEach((x,i)=>{bloco(.16,3,.16,0x394858,x,1.45, i%2?9:-9);bloco(.75,.12,.75,0xf2c66d,x,2.95,i%2?9:-9);bloco(.55,.12,.55,0xffe8a0,x,2.85,i%2?9:-9)});
+[[-15,11],[15,11],[-20,-18],[20,-18],[-30,1],[30,1]].forEach(([x,z])=>{malha(new THREE.CylinderGeometry(.12,.18,1.5,8),mat(0x765033),x,.68,z,cidade);const copa=malha(new THREE.SphereGeometry(.85,10,8),mat(0x2d7846),x,1.8,z,cidade);copa.scale.set(1,1.15,1);});
+const PORTA=V(8,0,-3);
+const solido=(x,z)=>CASAS.some(c=>Math.abs(x-c[0])<1.6&&Math.abs(z-c[1])<1.35)||Math.abs(x-8)<2.55&&Math.abs(z+5)<1.55||Math.abs(x-12.4)<1.75&&Math.abs(z+5)<1.45;
+// passeios nas ruas e caminho de cada porta até o asfalto
+[-14,0,14].forEach(z=>[-1.65,1.65].forEach(o=>bloco(72,.1,.9,0xb9bcc2,0,-.07,z+o)));[-18,0,18].forEach(x=>[-1.65,1.65].forEach(o=>bloco(.9,.1,52,0xb9bcc2,x+o,-.072,0)));
+// Loja de kimono ao lado da academia
+bloco(2.9,2.2,2.2,0xf3e2c0,12.4,1.1,-5);bloco(3.1,.35,2.4,0x8c1f28,12.4,2.35,-5);bloco(.8,1.3,.06,0x222222,12.4,.65,-3.87);
+[11.45,13.35].forEach((x,i)=>{bloco(.75,.9,.06,0x75b7d8,x,1,-3.87);bloco(.45,.6,.06,i?0x1f4fa8:0xffffff,x,.95,-3.82)});bloco(2.2,.35,.1,0xf2b632,12.4,1.85,-3.84);
+CASAS.push([12.4,-5]);
+let px=-9,pz=1.8,dx=0,dz=0,rumo=0,cameraYaw=0,cameraTarget=0;
+function cenario(m){modo=m;S.background.set(m=='rua'||m=='cidade'?0x8ecbf0:0x0d1b2e);cidade.visible=m=='rua'||m=='cidade';cidade.children.forEach(o=>o.visible=!(m=='rua'&&o.position.z>3));arena.forEach(o=>o.visible=!cidade.visible);
+ [...bon,...extra].filter(Boolean).forEach(b=>{b.g.visible=false;b.g.position.set(0,0,0);b.g.rotation.y=0;b.g.scale.setScalar(1)});$('baixo').innerHTML='';$('nome').textContent='';$('hud').hidden=m!='luta';$('lobby').hidden=m!='lobby';cur=null}
+function menu(txt,ops){const b=$('baixo');b.innerHTML='<p></p><div class="fila"></div>';b.firstChild.textContent=txt;ops.forEach(o=>{const x=document.createElement('button');x.textContent=o[0];x.onclick=o[1];b.lastChild.append(x)})}
+function fala(l,fim,i=0){menu(l[i],[['Continuar',()=>i+1<l.length?fala(l,fim,i+1):fim()],['Pular conversa',fim]])}
+function lobby(){hist=vivo=false;fin=aperto=mira=null;cenario('lobby');meu();const f=faixaDe(save.nivel),e=$('lobby');
+ e.innerHTML=`<div class="faixa" style="background:${f.cor};color:${f.b>3||f.b==1?'#fff':'#14213d'};height:52px;font-size:18px">FAIXA ${f.nome.toUpperCase()}<i style="display:flex;gap:5px;justify-content:center">${'<s style="width:5px;background:#fff"></s>'.repeat(f.graus)}</i></div><div class="fila"></div>`;
+ [['Modo carreira',()=>telaSaves(false)],['Luta rápida',rapida],['Customizar',()=>criar(false)],['Faixas',()=>menu(BELTS.map((v,i)=>(faixaDe(save.nivel).b>=i?'✔ ':'🔒 ')+v[0]+': nível '+INI[i]).join('\n')+'\nUm grau a cada 2 níveis (na preta, a cada 10).',[['Fechar',lobby]])],['Nova carreira',()=>telaSaves(true)]].forEach((o,i)=>{const b=document.createElement('button');b.textContent=o[0];if(!i)b.className='go';b.onclick=o[1];e.lastChild.append(b)})}
+function criar(h,passo=0){if(!h&&passo<1)passo=1;const e=$('lobby');
+ const T=['Aparência','Cor do kimono',h?'Seus pontos fortes':'Seu bônus','Dificuldade'];
+ const C=['<input id="nm" maxlength="16" placeholder="Nome do personagem" style="padding:10px;border-radius:8px;font:inherit;text-align:center"><label>Cor do cabelo <input type="color" id="cc"></label><div class="fila" id="ch"></div><div class="fila" id="cp"></div>','<div class="fila" id="ck"></div>',(h?'<small>Escolha 2</small><div class="fila" id="ct"></div>':'')+'<small>Escolha 2 bônus</small><div class="fila" id="cb"></div>','<div class="fila" id="cd"></div>'];
+ e.innerHTML=`<h2>${T[passo]}</h2><div style="display:grid;gap:8px;justify-items:center;width:100%">${C[passo]}<div style="display:flex;justify-content:space-between;width:100%;margin-top:8px"><button class="go" id="ok">${passo<3?'Próximo':h?'Começar':'Pronto'}</button><button id="volta">Voltar</button></div></div>`;
+ const linha=(id,itens,sel,clic)=>$(id)&&itens.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(sel(i))b.className='sel';b.onclick=()=>{clic(i);criar(h,passo)};$(id).append(b)});
+ const ks=Object.keys(KIM),bs=Object.keys(BONUS),cortes=CORTES.map(x=>x[0]),pelos=['bigode','barba'];
+ if($('cc')){$('cc').value=save.cab;$('cc').oninput=v=>{save.cab=v.target.value;meu()}}
+ if($('nm')){$('nm').value=save.nome||'';$('nm').oninput=v=>save.nome=v.target.value.trim()}
+ linha('ch',CORTES.map(x=>x[1]),i=>corteDe(save.corte)==cortes[i],i=>save.corte=cortes[i]);
+ linha('cp',['Bigode','Barba'],i=>save[pelos[i]],i=>save[pelos[i]]=!save[pelos[i]]);
+ linha('ck',ks,i=>save.kim==ks[i],i=>save.kim=ks[i]);
+ linha('ct',TRAITS,i=>save.traits.includes(TRAITS[i]),i=>{if(!save.traits.includes(TRAITS[i]))save.traits=[save.traits[1],TRAITS[i]]});
+ if(!save.bon.includes(','))save.bon+=save.bon=='folego'?',sub':',folego';
+ linha('cb',bs.map(k=>BONUS[k]),i=>save.bon.split(',').includes(bs[i]),i=>{const l=save.bon.split(',');if(!l.includes(bs[i]))save.bon=[l[1],bs[i]].join()});
+ linha('cd',['Fácil','Médio','Difícil'],i=>save.dif==i,i=>save.dif=i);meu();
+ $('ok').onclick=()=>{if(passo<3)return criar(h,passo+1);grava();h?intro():lobby()};
+ $('volta').onclick=()=>passo>(h?0:1)?criar(h,passo-1):lobby()}
+function luta(nome,h,cor){hist=h;cenario('luta');meu();rival=nome;turnos=0;dif=h?save.dif:save.difR??save.dif;const r=1+Math.random()*3|0;
+ viste(bon[1],0x222222,LUT[r][1],LUT[r][2],h?cor:0xffffff);
+ st=[{n:'Você',b:save.bon,f:save.bon.includes('folego')?130:100,pts:0},{n:nome,b:LUT[r][3],f:100,pts:0}];
+ st[0].max=st[0].f+(h?save.st.r*2:0);st[0].f=st[0].max;st[1].max=100;
+ const esc=h?Math.min(1,.65+faixaDe(save.nivel).b*.07):1;bon.forEach(b=>{b.g.visible=true;b.g.scale.setScalar(esc)});
+ pos='pe';topo=0;fin=aperto=mira=null;vivo=livre=true;hud();botoes();titulo('Combate!')}
+let rapida=()=>luta('CPU',false);
+function fimHist(ganhou){vivo=false;const a=faixaDe(save.nivel),ant=save.nivel;if(ganhou)save.nivel=Math.min(160,ant+(fin?2:1));grava();const f=faixaDe(save.nivel);
+ const novo=ARVORE.filter((n,i)=>(i+1)*10>ant&&(i+1)*10<=save.nivel);
+ if(a.b<5&&f.b==5)return azul();
+ const msg=f.b>a.b?'Parabéns, agora você é faixa '+f.nome+'!':f.graus>a.graus?'Mais um grau: uma listra branca na ponta da sua faixa.':'Boa. Continue treinando.';
+ menu(ganhou?`Vitória! Nível ${save.nivel}.\nProfessor: ${msg}${novo.length?'\nAprendeu: '+novo.join(', '):''}`:'Perdeu. Professor: levanta, sacode o kimono e tenta de novo.',[['Voltar pro treino',dojo]])}
+function azul(){dojo();viste(npc(1),'#222',0x222228,0x8d5524,'#111');npc(1).g.position.set(.9,0,.6);bon[0].g.position.x=-.3;
+ fala(['Professor Nando: Chega mais. Você treinou muito para chegar aqui.','Professor Nando: Esta é a sua faixa azul. Parabéns!','Professor Nando: Mas agora vai ficar mais difícil. Os adversários vêm mais fortes, e a roxa pede 20 níveis.','Você: Pode vir, professor. Oss!'],dojo)}
+const _pa=passa;passa=q=>{if(vivo&&hist&&q==1){turnos++;if(tem('Resistência'))st[0].f=Math.min(st[0].max,st[0].f+6);titulo('Turno '+turnos)}_pa(q)};
+const _fa=fimAperto;fimAperto=v=>{const q=aperto.q,acabou=(q==0)==v;_fa(v);if(hist&&acabou)fimHist(q==0)};
+const _bt=botoes;botoes=()=>{_bt();const b=$('baixo');if(vivo){const x=document.createElement('button');x.textContent='Sair';x.onclick=()=>hist?dojo():lobby();b.append(x)}};
+$('baixo').addEventListener('pointerdown',e=>{if(aperto&&tem('Força')&&original(e.target)=='Força!')aperto.v+=2;if(aperto&&hist&&original(e.target)=='Força!')aperto.v+=save.st.f*.15});
+let cena=0;
+function intro(){cenario('rua');meu();viste(npc(0),0x222222,0x445566,0xd9a066,0x222222);px=-2;pz=.4;cena=0;
+ [bon[0],npc(0)].forEach(b=>b.g.visible=true);bon[0].kimono.color.set(0xd83a3a);bon[0].faixa.color.set(0xd83a3a);bon[0].sk=true;
+ [1,2].forEach(i=>{const b=npc(i);viste(b,0x222222,i==1?0xf2f2f2:0x1f4fa8,0xc68642,0x1f4fa8);b.g.visible=true;b.g.position.set(5,0,-.8)});
+ setTimeout(()=>{if(modo=='rua')fala(['Você: Pai, olha! O que eles estão fazendo?','Pai: É jiu-jitsu, filho. Aqui funciona uma academia.','Você: Deixa eu treinar? Por favor!','Pai: Vamos entrar e conversar com o professor.','Pai: Boa noite! Meu filho quer conhecer o jiu-jitsu.','Professor Nando: Sejam bem-vindos! Podem entrar.'],experimental)},3500)}
+function experimental(){cenario('dojo');modo='exp';meu();bon[0].kimono.color.set(0xd83a3a);bon[0].faixa.color.set(0xd83a3a);bon[0].sk=true;
+ viste(npc(0),0x222222,0x445566,0xd9a066,0x222222);viste(npc(3),0x111111,0x222228,0x8d5524,0x111111);bon[0].g.visible=npc(0).g.visible=npc(3).g.visible=true;npc(0).g.position.set(-1.2,0,.55);cena=0;
+ fala(['Professor Nando: Bem-vindo! Hoje é sem kimono mesmo.','Primeiro movimento: a queda. Passo à frente, estica o pé e derruba.'],()=>menu('Agora é você!',[['Dar a queda',()=>{cena=1;setTimeout(()=>fala(['Professor Nando: Muito bem! Amanhã você vem de kimono.','Começa a sua história. Sua casa fica perto: ande até a academia do telhado azul.'],()=>{save.hist=true;grava();px=-9;pz=1.8;rumo=0;cidadeVai()}),1500)}]]))}
+const nivelBarra=()=>[{z:.3,v:1.2},{z:.2,v:1.35},{z:.12,v:1.55}][hist?save.dif:save.difR??save.dif]||{z:.2,v:1.35};
+function loja(){const h=Math.floor(save.horaJogo/60)%24,fechar=['Sair',()=>{$('baixo').innerHTML=''}];
+ if(!(h>=6&&h<12||h>=18))return menu('Loja de kimono fechada. Abre de manhã (06h–12h) e de noite (18h–00h).',[fechar]);
+ const tem_=save.meusKimonos||[];
+ menu(`Loja de Kimono · você tem ${save.dinheiro||0} moedas.`,[...Object.entries(MARCAS).map(([id,m])=>[tem_.includes(id)?`${save.marca==id?'✔ ':''}Vestir ${m.n}`:`${m.n} · ${m.preco} moedas`,()=>{
+  if(!tem_.includes(id)){if((save.dinheiro||0)<m.preco)return menu(`Faltam ${m.preco-(save.dinheiro||0)} moedas. Vai ganhar torneio!`,[['Voltar',loja]]);save.dinheiro-=m.preco;save.meusKimonos=[...tem_,id]}
+  save.marca=id;grava();meu();bon[0].g.visible=true;bon[0].g.scale.setScalar(.7);loja()}]),fechar])}
+const HORA_TREINO=19*60+30,cedo=()=>save.horaJogo<HORA_TREINO;
+function chegou_casa(){const n=Math.hypot(px-(-9),pz-1.8)<1.65,c=n&&!esperaPerto;esperaPerto=n;return c&&!save.cansado&&cedo()}
+function menuEspera(){menu('Você está em casa. A academia só abre às 19:30. De manhã dá pra ir na loja de kimono.',[['Esperar a hora do treino',()=>{save.horaJogo=HORA_TREINO;grava();$('baixo').innerHTML='';portaPerto=false}],['Sair',()=>{$('baixo').innerHTML=''}]])}
+function cidadeVai(){casaPerto=portaPerto=esperaPerto=false;cenario('cidade');hist=true;meu();bon[0].g.visible=true;bon[0].g.scale.setScalar(.7);
+ const b=$('baixo');b.innerHTML='<button>Lobby</button>';b.classList.add('storyControls');titulo(save.cansado?'Treino feito: vá pra casa dormir (telhado com placa)':(matchMedia('(pointer:coarse)').matches?'Use o controle para andar · arraste para olhar':'W A S D · arraste para olhar'));b.lastChild.onclick=lobby;giro=gira=0;cameraYaw=0;cameraTarget=0}
+const TECLA={KeyA:[0,-1],KeyD:[0,1],KeyW:[1,-1],KeyS:[1,1],ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[1,-1],ArrowDown:[1,1]},aperta=new Set();
+function teclas(){dx=dz=0;aperta.forEach(c=>{const[e,v]=TECLA[c];e?dz=v:dx=v})}
+onkeydown=e=>{if(e.target.tagName!='INPUT'&&TECLA[e.code]){e.preventDefault();aperta.add(e.code);teclas()}};onkeyup=e=>{if(aperta.delete(e.code))teclas()};onblur=()=>{aperta.clear();teclas()};
+function estat(){iniciaPontos();const livres=save.livres;
+ const L=[['f','Força','finaliza e escapa mais fácil'],['r','Resistência','mais fôlego'],['v','Velocidade','marcador mais lento'],['t','Técnica','golpes entram mais']];
+ menu('Pontos livres: '+livres+' (1 a cada 3 vitórias, +2 ao finalizar faixa superior, máximo 30 em cada)\n'+L.map(([k,n,d])=>n+': '+save.st[k]+' ('+d+')').join('\n'),
+ [...L.map(([k,n])=>['+ '+n,()=>{if(livres>0&&save.st[k]<30){save.st[k]++;save.livres--;grava()}estat()}]),['Voltar',dojo]])}
+function dojo(){cenario('dojo');$('baixo').classList.remove('dojoPanel');vivo=false;fin=aperto=mira=null;hist=true;meu();
+ const f=faixaDe(save.nivel);const gente=[[-1.8,-1,0xc68642,0x222228,'#111'],[-.6,-1.4,0x8d5524,0xf2f2f2,'#111'],[.8,-1.4,0xf1c27d,0x1f4fa8,f.cor],[1.9,-1,0xe0ac69,0xf2f2f2,f.cor]];
+ gente.forEach((v,i)=>{const b=npc(i);viste(b,0x222222,v[3],v[2],v[4]);b.g.visible=true;b.g.position.set(v[0],0,v[1]);b.g.rotation.y=0});bon[0].g.visible=true;bon[0].g.position.z=.6;bon[0].g.rotation.y=0;
+ menu(`Academia. Faixa ${f.nome}, ${f.graus} grau(s), nível ${save.nivel}.`,[['Treinar com Tuca',()=>luta('Tuca',true,f.cor)],['Treinar com Lia',()=>luta('Lia',true,f.cor)],
+ ['Professor Nando',()=>fala(['Nando: Vale mais posição do que pressa. São 14 turnos; sem finalização, ganha quem tiver mais pontos.'],dojo)],['Professora Rê',()=>luta('Profª Rê',true,'#111')],
+ ['Estatísticas',estat],['Árvore de habilidades',()=>arvore()],['Sair pra rua',()=>{px=8;pz=-.5;rumo=-Math.PI/2;cidadeVai()}]])}
+quadro=function(){requestAnimationFrame(quadro);const dt=Math.min(rel.getDelta(),.05),t=rel.elapsedTime,k=1-Math.exp(-dt*5);let cam=V(0,2.1,C.aspect<1?5.6:4.4),olho=V(0,.7,0);if(cidade.visible)passeia(dt,t);
+ if(modo=='luta'){const d=mover(alvo(),t);
+   d.forEach((p,i)=>{if(aperto)p[2]+=Math.sin(t*25+i)*.015;if(fin&&i==fin.quem){p[1]+=Math.sin(t*4)*.015;p[3]+=Math.sin(t*4)*.02}
+    if(bate&&bate.q==i){const u=Math.min(1,(performance.now()-bate.t)/1500);p[7]=.1+Math.abs(Math.sin(u*Math.PI*3))*.45}});par(d);
+  if(mira){mira.t+=dt*nivelBarra().v*(tem('Velocidade')?.7:1)/(hist?1+save.st.v*.015:1);const e=document.querySelector('#mira b');if(e)e.style.left=(Math.sin(mira.t*2.4)+1)*49+'%'}
+  if(aperto){aperto.t+=dt;aperto.rival+=dt*ritmoRival();const y=$('forca'),r=$('rival');if(y)y.style.width=Math.min(100,aperto.v)+'%';if(r)r.style.width=Math.min(100,aperto.rival)+'%';if(aperto.v>=100)fimAperto(true);else if(aperto.rival>=100)fimAperto(false)}
+  if(fin){const g=.3;cam=V(Math.sin(g)*3.8,2,Math.cos(g)*3.8)}
+  if(arb){const venc=arb.g?0:1,juiz=npc(4);juiz.g.visible=true;
+   [[bon[venc],-.46,[-.75,1.05],[-.24,2.0]],[bon[1-venc],.72,[-.22,.95],[.22,.95]],[juiz,0,[.25,.95],[-.22,2.0]]].forEach(([b,x,h1,h2],n)=>{b.g.position.set(x,0,n==2?-.12:0);b.g.rotation.y=-Math.PI/2;
+    const m1=n==0?[.24,2.0]:h1,m2=n==0?[.2,1.0]:h2;b.desenha(P([0,1,0,1.6,...m1,...m2,0,.06,0,.06],1,0,0))});cam=V(0,1.5,4.3);olho=V(0,1.1,0)}}
+ else if(modo=='tec'){const dur=2.6+tec.seq.length*.7,c=(t-tec.t0)%dur,volta=Math.floor((t-tec.t0)/dur);if(volta!==tec.volta){tec.volta=volta;cur=ult=null}
+  const n=c<1.2?0:Math.min(tec.seq.length-1,1+Math.floor((c-1.2)/.7)),d=mover(orienta(tec.seq[n],0),t);bon.forEach(x=>x.g.visible=true);par(d);const g=angTec,D=C.aspect<1?6:4.2;cam=V(Math.sin(g)*D,2,Math.cos(g)*D);olho=V(0,.35,0)}
+ else if(modo=='lobby'){bon[0].g.visible=true;bon[0].g.rotation.y=-1.1+Math.sin(t*.5)*.4;bon[0].desenha(emPe());cam=V(0,1.5,C.aspect<1?5:3.8);olho=V(0,.7,0)}
+ else if(modo=='rua'){const andando=px<2.6;if(andando)px+=dt*1.4;[bon[0],npc(0)].forEach((b,i)=>{b.g.scale.setScalar(i?1:.62);b.g.position.set(px-i*.8,0,.4);b.desenha(andando?andar(t*(i?9:12)+i):emPe())});
+  povo.forEach(m=>m.b.g.visible=false);const r=ladeia(POS.guarda,0),w=Math.sin(t*2)*.04;[0,1].forEach(i=>{const d=r[i].slice();d[2]+=w;d[3]+=w*.5;npc(i+1).desenha(d)});cam=V(px+1,2.6,7);olho=V(px+1.5,.7,0)}
+ else if(modo=='cidade'){const anda=-dz;rumo-=dx*dt*2.4;const fx=Math.cos(rumo),fz=-Math.sin(rumo);
+  if(anda){const nx=Math.max(-34,Math.min(34,px+fx*anda*dt*(shift||corre?4.3:1.9))),nz=Math.max(-24,Math.min(24,pz+fz*anda*dt*(shift||corre?4.3:1.9)));if(!solido(nx,pz))px=nx;if(!solido(px,nz))pz=nz}
+  bon[0].g.rotation.y=rumo;bon[0].g.position.set(px,0,pz);passo+=anda*dt*(shift||corre?26:16);bon[0].desenha(anda?andar(passo):P([0,1,.02,1.62,.05,.8,.05,.8,.04,.05,-.04,.05],1,0,1));giro+=gira*dt*2;
+  cameraYaw+=(cameraTarget-cameraYaw)*Math.min(1,dt*9);const ang=rumo+cameraYaw;const gx=Math.cos(ang),gz=-Math.sin(ang);let dc=4.2;while(dc>1.2&&solido(px-gx*dc,pz-gz*dc))dc-=.3;cam=V(px-gx*dc,2.65+(4.2-dc)*.5,pz-gz*dc);olho=V(px+gx*.9,.95,pz+gz*.9);
+  const naPorta=Math.hypot(px-PORTA.x,pz-PORTA.z)<1.3,chegouPorta=naPorta&&!portaPerto;portaPerto=naPorta;
+  if(chegou_casa())menuEspera();
+  const naCasa=Math.hypot(px-(-9),pz-1.8)<1.65,chegou=naCasa&&!casaPerto;casaPerto=naCasa;
+  if(save.cansado&&chegou){returningHome=false;aperta.clear();dx=dz=0;menu('Você chegou em casa depois do treino. Descanse para avançar até a próxima aula.',[['Dormir e avançar',dormir]])}
+  const naLoja=Math.hypot(px-12.4,pz+3.5)<.9;if(naLoja&&!lojaPerto){aperta.clear();dx=dz=0;loja()}lojaPerto=naLoja;
+  if(Math.hypot(px-PORTA.x,pz-PORTA.z)<1.3&&!save.cansado&&chegouPorta){returningHome=false;aperta.clear();dx=dz=0;dojo()}}
+ else if(modo=='viagem'){[cam,olho]=andaViagem(dt)}
+ else if(modo=='barba'){bon[0].g.visible=true;bon[0].g.rotation.y=-Math.PI/2+Math.sin(t*.7)*.9;bon[0].desenha(emPe());const alto=C.aspect<1;cam=V(0,alto?1.7:1.95,2.7);olho=V(0,alto?1.2:1.45,0)}
+ else if(modo=='assistir'&&assiste){const p=assiste.passos[assiste.k];par(mover(orienta(p[1],p[2]),t));cam=V(0,2.1,C.aspect<1?6:4.6);olho=V(0,.5,0)}
+ else if(modo=='exp'){const r=ladeia(cena?POS.lado:POS.pe,0);if(!cur)cur=r;cur.forEach((p,i)=>p.forEach((v,j)=>p[j]=v+(r[i][j]-v)*k));[bon[0],npc(3)].forEach((b,i)=>{b.g.scale.setScalar(.75);b.desenha(cur[i])})}
+ else{bon[0].desenha(emPe());for(let i=0;i<4;i++)npc(i).desenha(emPe());cam=V(0,2.3,C.aspect<1?7.5:5)}
+ if(treinoAnim){
+  const a=treinoAnim,now=performance.now(),phase=Math.min(1,(now-a.animStart)/a.animDuration);
+  if(a.kind==='jump'){
+   // Polichinelo completo: pés afastam-se e braços sobem em arco, com transição contínua.
+   const cyc=(Math.sin(now/430)+1)/2,open=cyc*cyc*(3-2*cyc);
+   const pose=P([0,1,0,1.62,-(.20+open*.48),1.10+open*.78,(.20+open*.48),1.10+open*.78,-(.13+open*.34),.055,(.13+open*.34),.055],1,open*.12,0);
+   bon[0].g.position.set(0,0,0);bon[0].g.rotation.y=0;bon[0].desenha(pose);
+   cam=V(0,2.65,7.0);olho=V(0,.92,0);
+  }else if(a.kind==='hip'){
+   // Fuga de quadril: deitado, planta os pés, faz a ponte, joga o quadril para trás e volta.
+   const K=[[0,.22,-.6,.2,-.34,.5,-.3,.46,.55,.08,.68,.08,0],[0,.46,-.56,.2,-.34,.55,-.3,.5,.55,.08,.68,.08,0],[-.08,.24,-.6,.34,0,.4,.08,.34,.5,.08,.9,.09,-.45]];
+   const u=(now/900)%3,n=Math.floor(u),e=(u-n)*(u-n)*(3-2*(u-n)),q=K[n].map((v,i)=>v+(K[(n+1)%3][i]-v)*e);
+   bon[0].g.position.set(.15,0,.5+q[12]);bon[0].g.rotation.y=.25;bon[0].desenha(P(q.slice(0,12),1,.05,0));
+   cam=V(0,2.3,4.6);olho=V(0,.35,.3);
+  }else if(a.kind==='push'||a.kind==='situp'){
+   const u=(Math.sin(now/380)+1)/2;bon[0].g.position.set(0,0,.6);bon[0].g.rotation.y=.2;
+   if(a.kind==='push'){const ax=-1.18,ay=.09,sn=(.29+u*.23-ay)/1.67,cs=Math.sqrt(1-sn*sn),q=P([ax+1.12*cs,ay+1.12*sn,ax+1.67*cs,ay+1.67*sn,.52,.05,.52,.05,ax,ay,ax,ay],1,.05,0);q[18]=-.11;q[19]=.11;q.reta=true;bon[0].desenha(q)}
+   else{const g=.08+u*1.15,hx=0,cx=-.56*Math.cos(g),cy=.15+.56*Math.sin(g),mx=cx-.2*Math.cos(g+.5),my=cy+.2*Math.sin(g+.5);bon[0].desenha(P([hx,.15,cx,cy,mx,my,mx,my,.62,.07,.62,.07],1,.05,0))}
+   cam=V(0,1.7,4.4);olho=V(0,.35,.3);
+  }else if(a.kind==='run'){
+   cam=V(0,13,.02);olho=V(0,0,0);const people=[bon[0],npc(0),npc(1),npc(2),npc(3)];
+   people.forEach((b,i)=>{const ang=(now/1500+i*(Math.PI*2/people.length))%(Math.PI*2);const rad=i===0?2.55:3.45;b.g.visible=true;b.g.position.set(Math.cos(ang)*rad,0,Math.sin(ang)*rad);b.g.rotation.y=-ang+Math.PI/2;b.g.scale.setScalar(i===0?.8:.62);b.desenha(andar(now/180+i))});
+  }
+ }
+ C.position.lerp(cam,k);C.lookAt(olho);atualizaRelogio(dt);R.render(S,C)};
+const alvoRolo=t=>ladeia(t%6<3?POS.guarda:POS.montada,0);
+cidade.visible=false;
+const povo=[['x',.9,-20,1],['x',-.9,12,-1],['x',14.9,-5,1],['x',-14.9,6,-1],['z',.9,-18,1],['z',18.9,4,-1],['z',-18.9,10,1],['x',13.1,25,-1]].map(([eixo,lado,u,v],i)=>{const b=Boneco();cidade.add(b.g);viste(b,0x222222,[0xf2f2f2,0x1f4fa8,0xd83a3a,0x2e7d4f][i%4],[0xc68642,0x8d5524,0xf1c27d][i%3],0x222222);b.sk=true;b.g.scale.setScalar(.7);return{b,eixo,lado,u,v:v*(.9+i%3*.2)}});
+function passeia(dt,t){povo.forEach((m,i)=>{if(save.alunosNovos?.some(a=>a.id===i)){m.b.g.visible=false;return}const x=m.eixo=='x',L=x?34:24;m.u+=m.v*dt;if(Math.abs(m.u)>L)m.u=-Math.sign(m.u)*L;m.b.g.visible=true;m.b.g.position.set(x?m.u:m.lado,0,x?m.lado:m.u);m.b.g.rotation.y=x?(m.v>0?0:Math.PI):(m.v>0?-1:1)*Math.PI/2;m.b.desenha(andar(t*9+i))})}
+let arr=null,arrId=null;R.domElement.style.touchAction='none';R.domElement.onpointerdown=e=>{if(modo=='cidade'&&arr===null){arr=e.clientX;arrId=e.pointerId}};
+const solta=e=>{if(e.pointerId===arrId)arr=null};addEventListener('pointerup',solta);addEventListener('pointercancel',solta);
+addEventListener('pointermove',e=>{if(arr!==null&&e.pointerId===arrId&&modo=='cidade'){cameraTarget=Math.max(-1.35,Math.min(1.35,cameraTarget+(e.clientX-arr)*.006));arr=e.clientX}});
+addEventListener('keydown',e=>{if(e.code=='KeyQ')gira=-1;if(e.code=='KeyE')gira=1});addEventListener('keyup',e=>{if(e.code=='KeyQ'||e.code=='KeyE')gira=0});
+// ===== SISTEMA DE GRADUAÇÃO =====
+if(save.log===undefined)Object.assign(save,{log:[],v:0,d:0,tr:0,ex:[],xp:0});if(!save.corte)save.corte='curto';if(!Array.isArray(save.alunosNovos))save.alunosNovos=[];
+const DESC=['O começo: sobreviver e aprender a base.','Primeiros fundamentos firmes.','Movimentação e defesa ganham forma.','Começa a ligar um golpe no outro.','Jogo próprio aparecendo.','Base sólida; os treinos ficam duros.','Atleta respeitado, perigoso até para marrons.','Domínio avançado e refinamento.','Mestre da arte suave.','Honra máxima: uma vida no tatame.'];
+const ALU=[['Tuca',0xf2f2f2,0xc68642],['Lia',0xf2f2f2,0x8d5524],['Nina',0x1f4fa8,0xf1c27d],['Davi',0xf2f2f2,0xe0ac69],['Bruno',0x1f4fa8,0x8d5524],['Ana',0x222228,0xf1c27d],['Instrutor Léo',0x1f4fa8,0xc68642],['Professora Rê (marrom)',0x222228,0xe0ac69],['Mestre Nando',0x222228,0x8d5524],['Grão-Mestre Ari',0xf2f2f2,0xc68642]];
+const EST=['folego','queda','sub','defesa'];
+const nb=r=>BELTS[r][0];
+function faixaSVG(r,g=0,w=260){const c=BELTS[r][1],tip=r==8?'#b3121b':'#111';let s=`<svg viewBox="0 0 300 70" width="${w}" style="max-width:100%" role="img" aria-label="Faixa ${nb(r)}, ${g} graus"><defs><pattern id="t${r}" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#000" stroke-opacity=".13"/><path d="M0 0L4 4" stroke="#fff" stroke-opacity=".12"/></pattern></defs><rect x="4" y="16" width="292" height="38" rx="4" fill="${c}"/>`;
+ if(r==9)for(let x=4;x<296;x+=48)s+=`<rect x="${x}" y="16" width="24" height="38" fill="#111"/>`;
+ const l=r==save.faixa?listraDe():null;if(l)s+=`<rect x="4" y="30" width="292" height="10" fill="${l}"/>`;
+  s+=`<rect x="212" y="16" width="62" height="38" fill="${tip}"/>`;
+ for(let i=0;i<g;i++)s+=`<rect x="${220+i*12}" y="16" width="6" height="38" fill="#fff"/>`;
+ s+=`<rect x="4" y="16" width="292" height="38" rx="4" fill="url(#t${r})"/>`;
+ [21,27,35,43,49].forEach(y=>s+=`<path d="M6 ${y}H294" stroke="${r?'#fff':'#555'}" stroke-opacity=".45" stroke-dasharray="5 3"/>`);return s+'</svg>'}
+const falta=()=>{const b=save.faixa;return b>=9?null:{nivel:INI[b+1],treinos:3}};
+const pronto=()=>{const f=falta();return !!f&&save.nivel>=f.nivel&&save.tr>=f.treinos};
+function tela(html){let d=$('fx');if(!d){d=document.createElement('div');d.id='fx';document.body.append(d);d.style.cssText='position:fixed;inset:0;z-index:50;overflow:auto;background:#0d1b2eee;color:#fff;padding:24px 14px;text-align:center'}d.hidden=false;d.innerHTML=`<div style="max-width:520px;margin:auto">${html}<button class="go" id="fxf">Fechar</button></div>`;$('fxf').onclick=()=>d.hidden=true}
+function progresso(){const b=save.faixa,f=falta(),g=faixaDe(save.nivel).graus;if(!f)return`${faixaSVG(b,g)}<p>Graduação máxima.</p>`;
+ const p=Math.max(0,Math.min(100,(save.nivel-INI[b])/(f.nivel-INI[b])*100));
+ return`${faixaSVG(b,g)}<h3>Faixa ${nb(b)}${nomeListra()} · ${g} grau(s)</h3><p>Nível ${save.nivel} · próxima no nível ${f.nivel} · treinos vencidos ${Math.min(save.tr,3)}/3</p><div class="barra" style="margin:auto"><b style="width:${p}%"></b></div><p>${pronto()?'Exame liberado no Modo carreira!':'🔒 Faixa '+nb(b+1)}</p>`}
+function faixaNo(r,g=0,w=170){const id='n'+r,c=r==9?`url(#${id})`:BELTS[r][1],tip=r==8?'#b3121b':'#111';
+ const q=(d,f=c)=>`<path d="${d}" fill="${f}" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/>`;
+ let t='';for(let i=0;i<g;i++)t+=`<rect x="${20+i*5}" y="-9" width="3" height="18" fill="#fff"/>`;
+ return`<svg viewBox="0 0 200 105" width="${w}" style="max-width:100%" role="img" aria-label="Faixa ${nb(r)} amarrada"><defs><pattern id="${id}" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="12" height="24" fill="#c1121f"/><rect x="12" width="12" height="24" fill="#111"/></pattern></defs>`
+ +q('M6 22Q50 14 92 30L88 50Q48 36 8 42Z')+q('M194 22Q150 14 108 30L112 50Q152 36 192 42Z')
+ +q('M90 42L42 82L56 99L106 54Z')+q('M110 42L158 82L144 99L94 54Z')
+ +`<g transform="translate(110 56) rotate(40)">${q('M16-11H48V11H16Z',tip)}${t}</g>`
+ +q('M82 27Q100 18 118 28L116 54Q100 63 84 53Z')+`<path d="M86 34L114 50M10 32Q50 25 86 40M190 32Q150 25 114 40" fill="none" stroke="#888" stroke-dasharray="4 3"/></svg>`}
+function barras(r,g){const c=BELTS[r][1],tipos=r>0&&r<5?(r==save.faixa?[listraDe()]:['#fff',null,'#111']):[null];
+ return tipos.map(m=>`<div style="position:relative;width:92px;height:16px;margin:4px 0;border:1px solid #222;background:${r==9?'repeating-linear-gradient(90deg,#c1121f 0 12px,#111 12px 24px)':c}">${m?`<div style="position:absolute;left:0;right:0;top:5px;height:5px;background:${m}"></div>`:''}<div style="position:absolute;right:8px;top:0;bottom:0;width:24px;background:${r==8?'#b3121b':'#111'}"></div></div>`).join('')}
+function todas(){const eu=save.faixa;
+ const card=i=>`<div style="display:flex;align-items:center;justify-content:center;gap:10px;background:#c9ccd1;color:#14213d;border-radius:12px;padding:8px;margin:8px 0;${i>eu?'filter:saturate(.45);opacity:.65':''}">${faixaNo(i,i==eu?faixaDe(save.nivel).graus:0)}<div>${barras(i)}<b>${i>eu?'🔒':'✔'} ${nb(i)}</b><br><small>nível ${INI[i]}</small></div></div>`;
+ const ids=BELTS.map((v,i)=>i);
+ tela(`<h2>Faixas</h2><p>Faixa ${nb(eu)} · nível ${save.nivel} · treinos ${Math.min(save.tr,3)}/3${pronto()?' · exame liberado!':''}</p><h3>Conquistadas</h3>${ids.filter(i=>i<=eu).map(card).join('')}<h3>Trancadas</h3>${ids.filter(i=>i>eu).map(card).join('')||'<p>Nenhuma.</p>'}`)}
+function caminho(){tela('<h2>Caminho da Faixa Preta</h2>'+BELTS.map((v,i)=>`<div style="margin:16px 0;opacity:${i<=save.faixa+1?1:.55}">${faixaSVG(i)}<br><b>${i<=save.faixa?'✔':i==save.faixa+1?'▶':'🔒'} ${v[0]}</b><br><small>${i?`Nível ${INI[i]} · 3 vitórias em treino · Exame contra ${ALU[i][0]} · Prêmio: faixa e 2 níveis`:'Ponto de partida'}</small></div>`).join(''))}
+// força relativa: meu = multiplicador dos seus golpes; cpu = dos golpes do adversário
+let duel=null;
+function forca(r){const m=save.faixa,d=r-m;let meu=1,cpu=1;
+ if(d<0){meu=1.3;cpu=.7}else if(d==0){meu=m>=5?1:1.12;cpu=m>=5?1:.9}else{meu=r>=5?Math.max(.45,.85-.12*(d-1)):.85;cpu=r>=5?Math.min(1.7,1.15+.11*(d-1)):1.1}
+ if(r>=7&&m<=6){meu=m==6?(r==7?.95:.6):m==5?.45:.28;cpu=m==6?(r==7?1.1:1.4):m==5?1.55:1.9}
+ return{meu,cpu,trava:r>=7&&m<=6&&!(m==6&&r==7)}}
+const nomeDif=r=>{const d=r-save.faixa;return d<0?'Fácil':d==0?'Equilibrado':d==1?'Difícil':'Muito difícil'};
+function duelar(r,h,exame){const a=ALU[r];luta(a[0],h,BELTS[r][1]);duel={r,exame,h,...forca(r)};
+ viste(bon[1],0x222222,a[1],a[2],BELTS[r][1]);bon[1].graus=2;st[1].b=EST[r%4];if(r>=7)bon[1].g.scale.multiplyScalar(1.07);hud();titulo(exame?'Exame de faixa!':'Combate!')}
+const _lt=luta;luta=(n,h,c)=>{duel=null;_lt(n,h,c)};
+const _tn=tenta;tenta=(q,m,t)=>{if(duel){let ch=m.ch*(q?duel.cpu:duel.meu);if(q&&hist&&faixaDe(save.nivel).b>4)ch/=1.2;
+  if(!q&&m.sub&&duel.trava)ch=0;m={...m,ch}}_tn(q,m,t)};
+const _op2=opcoes;opcoes=q=>{if(!duel||!q||duel.r<5)return _op2(q);return[..._op(q)].sort((a,b)=>(b.pts+b.ch*5)-(a.pts+a.ch*5)).slice(0,duel.r>=7?2:3)};
+const _ps=passa;passa=q=>{if(vivo&&duel&&q==1)st[1].f=Math.min(100,st[1].f+duel.r);_ps(q)};
+$('baixo').addEventListener('pointerdown',e=>{if(aperto&&duel&&original(e.target)=='Força!')aperto.v+=7*(Math.min(1.25,duel.meu)-1)});
+function registra(g){const x=duel;if(!x)return;g?save.v++:save.d++;save.log=[...save.log,{adv:ALU[x.r][0],faixa:nb(x.r),ganhou:g,exame:!!x.exame,modo:x.h?'história':'rápida',data:Date.now()}].slice(-50)}
+fimHist=g=>{vivo=false;const x=duel,ant=save.nivel,ga=faixaDe(ant).graus;registra(g);duel=null;
+ if(g){save.xp++;if(x&&!x.exame)save.tr++}
+ if(g&&x&&x.exame){save.faixa=x.r;save.tr=0;save.ex.push(x.r);grava();return entrega(x.r)}
+ grava();const f=faixaDe(save.nivel),novo=ARVORE.filter((n,i)=>(i+1)*10>ant&&(i+1)*10<=save.nivel);
+ menu(g?`Vitória! Nível ${save.nivel}.${f.graus>ga?' Você ganhou um grau!':''}${novo.length?' Aprendeu: '+novo.join(', '):''}${pronto()?'\nMestre: Você está pronto para sua próxima graduação.':'\nMestre: Sua passagem está evoluindo.'}`:'Derrota. Mestre: Você ainda precisa melhorar sua guarda.',[['Voltar pro treino',dojo]])};
+const _fa2=fimAperto;fimAperto=v=>{const q=aperto.q,fim=(q==0)==v;if(fim&&duel&&!duel.h){registra(q==0);grava();duel=null}_fa2(v)};
+function entrega(r){dojo();$('baixo').innerHTML='';const m=npc(1);viste(m,0x222222,0x222228,0x8d5524,'#111');m.g.position.set(1.4,0,.6);bon[0].g.position.x=-.3;bon[0].faixa.color.set(BELTS[r-1][1]);bon[0].listra=r>1&&r<6?'#111':null;
+ let p=0;const id=setInterval(()=>{m.g.position.x=1.4-.9*Math.min(1,++p/30);if(p==40)meu();if(p>=60){clearInterval(id);
+  tela(`<style>@keyframes ent{from{transform:scale(.2) rotate(-12deg);opacity:0}}</style><p>Mestre Nando amarra a sua nova faixa</p><h1>FAIXA ${nb(r).toUpperCase()}</h1><div style="animation:ent 1.4s ease-out">${faixaSVG(r,0,420)}</div><p>${DESC[r]}</p>`);dojo()}},50)}
+function escolhe(h,voltar){menu('Escolha o adversário',[...BELTS.map((v,i)=>[`${ALU[i][0]} · ${v[0]} · nv ${INI[i]+3} · ${nomeDif(i)} · ${BONUS[EST[i%4]]}`,()=>duelar(i,h)]),['Voltar',voltar]])}
+rapida=()=>{$('lobby').hidden=false;escolhe(false,()=>{$('baixo').innerHTML='';lobby()});$('lobby').hidden=true;$('hud').hidden=true};
+const _lc=luta;luta=(n,h,c)=>{$('hud').hidden=false;_lc(n,h,c)};
+const _dj=dojo;dojo=()=>{_dj();duel=null;const b=$('baixo');b.firstChild.textContent=`Academia. Faixa ${nb(save.faixa)}${nomeListra()}, nível ${save.nivel}. Vitórias ${save.v} · derrotas ${save.d}`;
+ const l=[['Treinar com alunos e mestres',()=>escolhe(true,dojo)],['Caminho da Faixa Preta',caminho],['Avaliação do mestre',()=>{const u=save.log.slice(-5),w=u.filter(x=>x.ganhou).length;fala([!u.length?'Mestre: Treine primeiro. A técnica é mais importante que a força.':w>=3?`Mestre: ${w} vitórias em ${u.length}. Sua passagem está evoluindo.`:`Mestre: ${w} vitórias em ${u.length}. Não tenha pressa para finalizar.`],dojo)}],['Estatísticas',estat],['🌳 Habilidades',()=>arvore()],['Sair pra rua',()=>{px=8;pz=-.5;rumo=-Math.PI/2;cidadeVai()}]];
+ if(pronto())l.unshift([`Exame: faixa ${nb(save.faixa+1)}`,()=>duelar(save.faixa+1,true,true)]);
+ menu(b.firstChild.textContent,l)};
+const _lb=lobby;lobby=()=>{duel=null;_lb();const e=$('lobby');e.querySelector('.faixa').remove();
+ e.querySelectorAll('button').forEach(k=>{if(k.textContent=='Faixas'){k.textContent='Faixas';k.onclick=()=>todas()}if(k.textContent=='Luta rápida')k.onclick=rapida})};
+// ===== GUARDA, CAMPEONATO E DESCANSO =====
+M.guarda0.push(G('Levantar','pe',.7,10,0,0),G('Raspagem de tesoura','montada',.4,14,2),G('Ir pras costas','costas',.3,16,4),F('Estrangulamento','guilhotina',.3));
+M.guarda1.push(G('Soltar e levantar','pe',.75,8,0));M.lado0.push(G('Virar e levantar','pe',.4,14,0,0));M.lado1.push(F('Armlock','armlock',.4));
+BASE.push('Levantar','Raspagem de tesoura','Ir pras costas','Estrangulamento','Soltar e levantar','Virar e levantar');
+const _b3=botoes;botoes=()=>{_b3();const f=document.querySelector('#baixo .fila');if(!vivo||!hist||!f)return;
+ M[pos=='pe'?'pe':pos+(topo==0?1:0)].filter(m=>!sabe(m.n)).forEach(m=>{const x=document.createElement('button');x.textContent=`🔒 ${m.n} (árvore)`;x.disabled=true;f.append(x)})};
+function campeonato(fase){save.cansado=true;grava();duelar(save.faixa,true);duel.camp=fase;titulo(['1ª fase','2ª fase','3ª fase','4ª fase','Oitavas','Quartas','Semifinal','Final'][fase-1])}
+const _fh=fimHist;fimHist=g=>{const x=duel;
+ if(x&&x.camp){vivo=false;registra(g);duel=null;if(g&&x.camp==3)save.nivel=Math.min(220,save.nivel+5);grava();
+  if(g&&x.camp<3)return menu('Você passou de fase!',[['Próxima luta',()=>campeonato(x.camp+1)]]);
+  return menu(g?`🏆 CAMPEÃO! +5 níveis. Agora você é nível ${save.nivel}.`:'Eliminado do campeonato. Na próxima vai!',[['Continuar',dojo]])}
+ _fh(g);
+};
+// A rotina antiga de dormir foi substituída pelo calendário semanal abaixo.
+const _td=todas;todas=()=>{_td();const f=falta();if(!f)return;const p=document.createElement(pronto()&&!save.cansado?'button':'p');
+ if(pronto()&&!save.cansado){p.className='go';p.textContent=`Fazer exame da faixa ${nb(save.faixa+1)}`;p.onclick=()=>{$('fx').hidden=true;duelar(save.faixa+1,true,true)}}
+ else p.textContent=pronto()?'Exame liberado: durma primeiro.':`Para a faixa ${nb(save.faixa+1)}: nível ${save.nivel}/${f.nivel} e ${Math.min(save.tr,3)}/3 vitórias em treino, depois o exame.`;
+ $('fx').firstElementChild.prepend(p)};
+// ===== COSTAS, MENU ESC E PÓDIO =====
+M.costas1.push(G('Controlar as costas','costas',.75,8,2),G('Passar pra montada','montada',.6,10,2),F('Estrangular com a gola','mataleao',.35),G('Soltar e levantar','pe',.8,6,0));
+BASE.push('Controlar as costas','Passar pra montada','Estrangular com a gola');
+let pausa=null;
+const _b4=botoes;botoes=()=>{_b4();[...($('baixo').children||[])].forEach(x=>{if(x.textContent=='Sair')x.remove()})};
+const _t4=tenta;tenta=(q,m,t)=>{if(pausa){pausa.pend=()=>tenta(q,m,t);return}_t4(q,m,t)};
+function fecha(){const p=pausa;if(!p)return;pausa=null;$('esc').hidden=true;mira=p.mira;aperto=p.aperto;if(p.pend)p.pend()}
+function menuEsc(){if(pausa)return fecha();if(!vivo&&!hist)return;
+ pausa={mira,aperto};mira=aperto=null;let d=$('esc');if(!d){d=document.createElement('div');d.id='esc';document.body.append(d);d.style.cssText='position:fixed;inset:0;z-index:60;background:#0d1b2ee6;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:#fff'}
+ d.hidden=false;d.innerHTML='<h2>Pausa</h2>';const op=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;d.append(x)};
+ op('Continuar',fecha);const some=f=>{pausa=null;d.hidden=true;vivo=false;duel=null;f()};
+ if(vivo){const h=hist;op('Sair da luta',()=>some(h?dojo:lobby))}
+ if(hist)op('Sair da história',()=>some(lobby))}
+addEventListener('keydown',e=>{if(e.code=='Escape'){e.preventDefault();menuEsc()}});
+if(window.matchMedia&&matchMedia('(pointer:coarse)').matches){const x=document.createElement('button');x.textContent='☰';x.style.cssText='position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:8px;z-index:40';x.onclick=menuEsc;document.body.append(x)}
+const PODIO={3:['ouro','🥇','1º lugar',5],f:['prata','🥈','2º lugar',3],2:['bronze','🥉','3º lugar',2]};
+const _f4=fimHist;fimHist=g=>{const x=duel;if(!x||!x.camp)return _f4(g);vivo=false;registra(g);duel=null;
+ if(g&&x.camp<8){grava();return menu('Você passou de fase!',[['Próxima luta',()=>campeonato(x.camp+1)]])}
+ const p=g?PODIO[3]:x.camp==8?PODIO.f:x.camp==7?PODIO[2]:null;
+ if(p){save.med=save.med||{};save.med[p[0]]=(save.med[p[0]]||0)+1;save.nivel=Math.min(220,save.nivel+p[3])}grava();
+ menu(p?`${p[1]} ${p[2]}! Medalha de ${p[0]} e +${p[3]} níveis. Nível ${save.nivel}.`:'Fora do pódio: sem medalha e sem níveis. Na próxima vai!',[['Continuar',dojo]])};
+const _td4=todas;todas=()=>{_td4();const m=save.med||{},p=document.createElement('p');p.textContent=`Medalhas: 🥇 ${m.ouro||0} · 🥈 ${m.prata||0} · 🥉 ${m.bronze||0}`;$('fx').firstElementChild.prepend(p)};
+
+// ===== CARREIRA, CALENDÁRIO SEMANAL, AULAS E CICLO DIA/NOITE =====
+const NOMES_DIAS=['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'];
+const dataBase=new Date(save.dataInicio+'Z');
+function dataCarreira(){const d=new Date(dataBase);d.setUTCDate(d.getUTCDate()+(save.diasCarreira||0));return d}
+function diaSemana(){return dataCarreira().getUTCDay()===0?6:dataCarreira().getUTCDay()-1}
+function tempoTexto(){const h=Math.floor(save.horaJogo/60)%24,m=save.horaJogo%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function atualizaRelogio(dt=0){const vis=!!(hist&&save.hist&&['cidade','dojo','exp'].includes(modo));$('storyClock').style.display=vis?'flex':'none';if(!vis)return;
+ const d=dataCarreira(),fmt=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(d);
+ $('dateLeft').innerHTML=`<small>TEMPO DE JIU-JÍTSU</small>${fmt}<small>${NOMES_DIAS[diaSemana()]} · ${Math.floor((save.diasCarreira||0)/7)} semana(s) de carreira</small>`;
+ const h=Math.floor(save.horaJogo/60)%24,night=h<6||h>=18;
+ $('clockRight').innerHTML=`<small>${night?'🌙 NOITE':'☀️ DIA'}</small>${tempoTexto()}<small>${night?'Rotina noturna':'Período diurno'}</small>`;
+ $('nightFade').style.opacity=night?'.28':'.0';
+ sol.intensity=night?.34:.8;S.children.filter(o=>o.isLight&&o.type==='HemisphereLight').forEach(o=>o.intensity=night?.42:.75);
+ if(cidade.visible)S.background.set(night?0x101d35:0x8ecbf0);
+}
+function proximaAula(){const d=diaSemana();for(let n=0;n<7;n++){const k=(d+n)%7;if([0,2,4].includes(k))return n}return 2}
+function quartaComLuta(){const semana=Math.floor((save.diasCarreira||0)/7);return diaSemana()===2&&save.quartaLutaSemana===semana&&!!save.quartaComLuta}
+function diaDeLuta(){return diaSemana()===4||quartaComLuta()}
+function aulaHoje(){return [0,2,4].includes(diaSemana())}
+function nomeAula(){return diaSemana()===4?'Dia de Luta':diaDeLuta()&&diaSemana()===2?'Aquecimento e Mobilidade + Lutas':'Aquecimento e Mobilidade'}
+function iniciarAula(){if(!aulaHoje()){const p=proximaAula();return menu(`Hoje é ${NOMES_DIAS[diaSemana()]}. A próxima aula será em ${p} dia(s), às 19:30.`,[['Voltar',dojo]])}
+ if(save.horaJogo<19*60+30)save.horaJogo=19*60+30;
+ if(save.horaJogo>=21*60)return menu('A aula de hoje já terminou. Volte no próximo dia de treino.',[['Voltar',dojo]]);
+ save.aulaAtiva=true;save.etapaAula=save.etapaAula||0;save.repsEtapa=save.repsEtapa||0;save.lutasDoDia=save.lutasDoDia||0;grava();
+ if(diaDeLuta())return menu(`${nomeAula()} · 19:30–21:00\nHoje são três lutas. Escolha seu parceiro para começar.`,[['Começar as lutas',()=>repetirTreino()],['Voltar',dojo]]);
+ return menu(`Aquecimento e Mobilidade · 19:30–21:00\nComplete os cinco exercícios: polichinelos, corrida, fuga de quadril, flexão e abdominal.`,[['Começar polichinelos',repetirTreino],['Voltar',dojo]])}
+function repetirTreino(){if(!save.aulaAtiva)save.aulaAtiva=true;const d=diaSemana();const n=save.etapaAula||0;
+ if(diaDeLuta()){const l=save.lutasDoDia||0;return menu(`Luta ${l+1} de 3\nEscolha seu parceiro de treino.`,[['Lutar com Tuca',()=>lutaAgendada('Tuca')],['Lutar com Lia',()=>lutaAgendada('Lia')],['Voltar',dojo]])}
+ const ex=[{nome:'Polichinelos',reps:8,msg:'Você concluiu os polichinelos. Seu corpo está aquecido.'},{nome:'Corrida em volta do tatame',reps:12,msg:'Volta completa! Seu fôlego e resistência melhoraram.'},{nome:'Fuga de quadril',reps:10,msg:'Boa fuga de quadril! Sua técnica de movimentação melhorou.'}];
+ if(n>=3){save.aulaAtiva=false;save.cansado=true;grava();return menu('Aquecimento concluído! Você terminou os três exercícios. Agora é hora de voltar para casa.',[['Ir para casa',()=>{px=-9;pz=1.8;rumo=0;cidadeVai()}]])}
+ const e=ex[n];save.repsEtapa=save.repsEtapa||0;
+ return menu(`${e.nome}\nRepetições: ${save.repsEtapa}/${e.reps}\nClique no botão para completar cada repetição.`,[[`Fazer repetição (${Math.min(save.repsEtapa+1,e.reps)}/${e.reps})`,()=>{save.repsEtapa=(save.repsEtapa||0)+1;if(save.repsEtapa>=e.reps){save.repsEtapa=0;save.etapaAula=n+1;save.st=save.st||{f:0,r:0,v:0,t:0};if(n===0){save.st.r=Math.min(30,(save.st.r||0)+1)}else if(n===1){save.st.r=Math.min(30,(save.st.r||0)+1);save.st.v=Math.min(30,(save.st.v||0)+1)}else{save.st.t=Math.min(30,(save.st.t||0)+1);save.st.r=Math.min(30,(save.st.r||0)+1)}save.aquecimentos=(save.aquecimentos||0)+1;save.horaJogo=Math.min(21*60,19*60+30+(n+1)*25);grava();return menu(`${e.msg}\nEtapa ${save.etapaAula}/3 concluída.`,[[save.etapaAula===3?'Finalizar treino':'Próximo exercício',repetirTreino]])}grava();repetirTreino()}],['Voltar',dojo]])}
+function lutaAgendada(nome){const base=19*60+30;save.horaJogo=Math.min(21*60,base+(save.lutasDoDia||0)*30);grava();duelar(ALU.findIndex(a=>a[0]===nome),true);}
+const oldFimHistAgenda=fimHist;
+fimHist=function(g){const era=!!duel&&duel.h&&!duel.exame&&!duel.camp;oldFimHistAgenda(g);if(!era)return;
+ save.lutasDoDia=(save.lutasDoDia||0)+1;save.etapaAula=save.lutasDoDia;save.aulaAtiva=save.lutasDoDia<3;save.horaJogo=Math.min(21*60,19*60+30+save.lutasDoDia*30);grava();
+ if(save.lutasDoDia<3)return menu(`${g?'Boa luta!':'A luta terminou.'} ${save.lutasDoDia}/3 concluídas hoje.`,[['Próxima luta',()=>lutaAgendada(save.lutasDoDia%2?'Lia':'Tuca')],['Voltar à academia',dojo]]);
+ fimDoDia('As três lutas do dia terminaram.')};
+// Os treinos da quarta têm sparring ocasional; a cada três semanas há sessão especial.
+function eventoSemanal(){const semana=Math.floor((save.diasCarreira||0)/7);if(diaSemana()===2){if(save.quartaLutaSemana!==semana){save.quartaLutaSemana=semana;save.quartaComLuta=Math.random()<.28;grava()}if(save.quartaComLuta)return 'Hoje haverá uma sessão de lutas na quarta-feira.'}if(diaSemana()===4&&semana>0&&semana%3===0&&save.treinoEspecialSemana!==semana)return 'Treino especial de três semanas: o mestre preparou uma sessão extra.';return ''}
+const dojoAgendaAnterior=dojo;
+dojo=function(){dojoAgendaAnterior();if(!save.hist)return;const b=$('baixo');b.classList.remove('storyControls');const d=diaSemana();const ev=eventoSemanal();
+ const agenda=[['Agenda da semana',()=>menu('Segunda: aquecimento e mobilidade.\nQuarta: aquecimento e mobilidade'+(ev?' + sessão especial/rolas.':' + lutas ocasionais.')+'\nSexta: dia de luta.\nHorário: 19:30 às 21:00.\nO aquecimento tem cinco exercícios; o dia de luta tem três lutas.',[['Voltar',dojo]])],['Começar aula de hoje',iniciarAula]];
+ if(save.cansado)agenda.splice(1,1);
+ const f=b.querySelector('.fila');if(f){agenda.forEach(([t,fn])=>{const x=document.createElement('button');x.textContent=t;x.onclick=fn;f.append(x)});if(ev){const p=document.createElement('p');p.textContent=ev;b.prepend(p);if(ev.includes('três semanas')){const x=document.createElement('button');x.textContent='Participar do treino especial';x.onclick=()=>{save.st.t=Math.min(30,(save.st.t||0)+2);save.st.r=Math.min(30,(save.st.r||0)+2);save.treinoEspecialSemana=Math.floor(save.diasCarreira/7);grava();menu('Treino especial concluído! Técnica +2 e resistência +2.',[['Continuar',dojo]])};f.append(x)}}}
+ if(save.dialogoNovoAluno&&!save.dialogoNovoAlunoVisto&&save.alunosNovos.length){save.dialogoNovoAlunoVisto=true;grava();fala(['Mestre Nando: Tem um aluno novo chegando na academia. Ele comentou que conhece você.','Novo aluno: Oi! Eu te vi na rua e resolvi começar a treinar também.','Mestre Nando: Vamos recebê-lo bem. Aqui todo mundo aprende junto.'],dojo)}
+}
+// NPCs de rua podem ser convidados; aceitos viram alunos visíveis na academia.
+const povoConversaAnterior=cidadeVai;
+const falarComNPC=()=>{const proximos=povo.filter(m=>m.b.g.visible&&Math.hypot(px-m.b.g.position.x,pz-m.b.g.position.z)<2.4);if(!proximos.length)return menu('Não há ninguém perto agora. Caminhe pela rua para encontrar alguém.',[['Continuar',cidadeVai]]);
+ const idx=povo.indexOf(proximos[0]);const aceito=!save.alunosNovos.some(a=>a.id===idx);menu(aceito?'Pessoa: Oi! Você também treina jiu-jitsu?':'Aluno: Oi! A gente se vê na academia.',aceito?[['Convidar para treinar',()=>{if(Math.random()<.78){save.alunosNovos.push({id:idx,nome:'Novo aluno '+(save.alunosNovos.length+1)});save.dialogoNovoAluno=true;grava();menu('Pessoa: Aceito! Vou conhecer a academia.',[['Continuar',cidadeVai]])}else menu('Pessoa: Hoje não consigo, mas obrigado pelo convite.',[['Voltar',cidadeVai]])}],['Sair',cidadeVai]]:[['Sair',cidadeVai]])};
+const cvAgenda=cidadeVai;cidadeVai=function(){cvAgenda();const b=$('baixo');b.classList.add('storyControls');const d=document.createElement('button');d.textContent='Voltar para casa';d.onclick=()=>{px=-9;pz=1.8;rumo=0;if(!save.cansado){menu('Você chegou em casa, mas ainda não concluiu a rotina de hoje. Volte à academia para terminar o treino.',[['Voltar à rua',cidadeVai]])}else menu('Você chegou em casa. A rotina terminou. Quer descansar e avançar até o próximo dia de aula?', [['Dormir e avançar',dormir],['Continuar na rua',cidadeVai]])};b.append(d)};
+function dormir(){save.cansado=false;save.aulaAtiva=false;save.etapaAula=0;save.lutasDoDia=0;save.horaJogo=6*60+30;
+ // Avança até o próximo dia letivo: segunda->quarta, quarta->sexta, sexta->segunda.
+ let salto=diaSemana()===4?3:2;save.diasCarreira=(save.diasCarreira||0)+salto;save.dia=(save.dia||1)+1;grava();
+ const d=dataCarreira(),nome=NOMES_DIAS[diaSemana()];$('baixo').innerHTML='';cenario('cidade');px=-9;pz=1.8;rumo=0;
+ tela(`<style>@keyframes luaCruza{0%{transform:translate(-42vw,22vh)}100%{transform:translate(42vw,-12vh)}}@keyframes amanhece{0%,65%{opacity:0}100%{opacity:1}}.ceuNoite{position:relative;overflow:hidden;padding:26px 12px;border-radius:18px;background:linear-gradient(#07142c,#263e60 72%,#d28c55);min-height:170px}.lua{position:absolute;top:22px;left:calc(50% - 22px);font-size:42px;animation:luaCruza 5s ease-in-out forwards}.estrelas{letter-spacing:14px;opacity:.8}.solNasce{position:absolute;bottom:4px;left:calc(50% - 20px);font-size:38px;animation:amanhece 5s forwards}</style><div class="ceuNoite"><div class="estrelas">✦　·　✧　·　✦</div><div class="lua">🌙</div><div class="solNasce">☀️</div></div><h1>Uma nova manhã</h1><p>A lua cruza o céu, a noite termina e o sol nasce sobre a cidade.</p><p><b>${nome} · ${new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(d)}</b></p><p>Você descansou. O próximo treino será às 19:30.</p><button class="go" id="acordar">Levantar</button>`);$('fxf')?.remove();
+ $('acordar').onclick=()=>{$('fx')?.remove();$('storyClock').style.display='flex';cidadeVai();menuEspera();esperaPerto=true;atualizaRelogio()};}
+// Pai volta com o protagonista para apresentá-lo formalmente ao Mestre no segundo dia de história.
+const originalCidadeParaPai=cidadeVai;
+function cenaPaiNaAcademia(){cenario('dojo');hist=true;meu();const pai=npc(0);viste(pai,0x222222,0x445566,0xd9a066,0x222222);pai.g.visible=true;pai.g.position.set(-3.8,0,.6);pai.g.rotation.y=-Math.PI/2;bon[0].g.visible=true;bon[0].g.position.set(-.2,0,.6);bon[0].g.rotation.y=-Math.PI/2;let chegada=0;const caminhada=setInterval(()=>{chegada++;pai.g.position.x=Math.min(-1.2,-3.8+chegada*.09);if(chegada>=29)clearInterval(caminhada)},35);fala(['Pai: Boa noite, professor. Vim trazer meu filho para continuar as aulas.','Mestre Nando: Que bom ver vocês de volta! A partir de hoje, ele faz parte da nossa equipe.','Você: Vou me esforçar bastante, professor!','Mestre Nando: Então vamos começar. Segunda, quarta e sexta, às 19:30.'],()=>{save.cenaPaiFeita=true;grava();dojo()})}
+// Ao concluir a primeira noite, o pai acompanha o protagonista à academia antes da rotina semanal.
+const oldAcordarHandler=dormir;
+// Date/time clock updates in all story screens; avoid changing quick-fight progression.
+if(!save.dia)save.dia=1;grava();
+
+$('comecar').addEventListener('click',()=>setTimeout(lobby));
+
+// ===== NPCs CONVERSÁVEIS E NOVOS ALUNOS (integração com a cidade e a academia) =====
+const NOMES_RUA=['Rafa','Mika','João','Luna','Pedro','Breno','Sofia','Davi'];
+function npcMaisProximo(){let melhor=null,dist=Infinity;povo.forEach((m,i)=>{if(save.alunosNovos.some(a=>a.id===i))return;const d=Math.hypot(px-m.b.g.position.x,pz-m.b.g.position.z);if(d<dist){dist=d;melhor={m,i,d}}});return melhor}
+function conversarRua(){if(modo!=='cidade')return;const n=npcMaisProximo();if(!n||n.d>3.2){menu('Não há ninguém perto o bastante. Caminhe até uma pessoa na rua.',[['Continuar',cidadeVai]]);return}const nome=NOMES_RUA[n.i%NOMES_RUA.length];menu(`${nome}: Oi! Você também treina jiu-jitsu? Quer me convidar para conhecer sua academia?`,[['Convidar para treinar',()=>{if(!save.alunosNovos.some(a=>a.id===n.i)){save.alunosNovos.push({id:n.i,nome,kim:[0xf2f2f2,0x1f4fa8,0xd83a3a,0x2e7d4f][n.i%4],pele:[0xc68642,0x8d5524,0xf1c27d][n.i%3]});grava()}menu(`${nome}: Fechado! Vou aparecer na academia para treinar.`,[['Voltar à rua',cidadeVai]])}],['Agora não',cidadeVai]])}
+const _cidadeVaiNPC=cidadeVai;cidadeVai=()=>{_cidadeVaiNPC();const f=$('baixo').firstElementChild;if(f){const b=document.createElement('button');b.textContent='Conversar / convidar (E)';b.onclick=conversarRua;f.append(b)}};
+addEventListener('keydown',e=>{if(e.code==='KeyE'&&modo==='cidade'){e.preventDefault();conversarRua()}});
+const _dojoComAlunos=dojo;dojo=()=>{_dojoComAlunos();const painel=$('baixo');painel.classList.add('dojoPanel');const podeLutar=diaDeLuta();painel.querySelectorAll('button').forEach(x=>{if(x.textContent==='Treinar com alunos e mestres'){x.disabled=!podeLutar;x.title=podeLutar?'Treinos de luta liberados hoje':'Liberado somente nas sextas e nas quartas com sessão de luta';if(!podeLutar)x.textContent='🔒 Treinar com alunos e mestres'}});const alunos=save.alunosNovos||[];alunos.forEach((a,i)=>{const b=npc(i+4);viste(b,0x222222,a.kim,a.pele,0x111111);b.g.visible=true;b.g.position.set(-2.5+(i%5)*1.15,0,-2.25-Math.floor(i/5)*.65);b.g.scale.setScalar(.68);b.g.rotation.y=-Math.PI/2});if(alunos.length&&!save.dialogoNovoAluno){fala(['Mestre Nando: Tem um aluno novo chegando na academia. Ele comentou que conhece você.','Mestre Nando: Convidei essa pessoa para treinar com a nossa equipe. Vá dar as boas-vindas!'],()=>{save.dialogoNovoAluno=true;grava();dojo()})}};
+
+
+
+// ===== TREINOS INTERATIVOS COM BARRA DE PRECISÃO E ANIMAÇÕES =====
+// treinoAnim e treinoFrame são declarados antes do primeiro quadro de renderização.
+const TREINOS_GUIADOS=[
+ {nome:'Polichinelos',kind:'jump',msg:'Boa! O polichinelo foi executado corretamente.',hint:'Clique quando o marcador branco estiver dentro do quadrado verde.'},
+ {nome:'Corrida em volta do tatame',kind:'run',msg:'Volta concluída! A turma correu ao redor do tatame.',hint:'Visão superior: acerte o verde para completar cada trecho da corrida.'},
+ {nome:'Fuga de quadril',kind:'hip',msg:'Boa fuga de quadril! O movimento foi concluído com técnica.',hint:'Acerte o verde para executar a movimentação corretamente.'},
+ {nome:'Flexão de braço',kind:'push',msg:'Boa flexão! Peito perto do chão e corpo reto.',hint:'Acerte o verde para completar cada flexão.'},
+ {nome:'Abdominal',kind:'situp',msg:'Bom abdominal! Subiu com controle.',hint:'Acerte o verde para completar cada abdominal.'}
+];
+function fechaTreinoGuiado(){if(treinoFrame)cancelAnimationFrame(treinoFrame);treinoFrame=null;treinoAnim=null;document.getElementById('timingTrainer')?.remove();}
+function abreTreinoGuiado(){
+ const n=save.etapaAula||0;if(n>=5){fechaTreinoGuiado();save.aulaAtiva=false;save.cansado=true;grava();return menu('Aquecimento concluído! Você terminou os três exercícios. Agora é hora de voltar para casa.',[['Ir para casa',()=>{px=-9;pz=1.8;rumo=0;cidadeVai()}]])}
+ const ex=TREINOS_GUIADOS[n];fechaTreinoGuiado();treinoAnim={kind:ex.kind,animStart:0,animDuration:650};
+ const d=document.createElement('section');d.id='timingTrainer';d.innerHTML=`<h2>${ex.nome}</h2><p>${ex.hint}</p><div class="timingBar" id="timingBar"><span class="timingGreen"></span><i class="timingMarker" id="timingMarker"></i></div><div class="timingActions"><span class="timingCount" id="timingCount">Acertos: 0/10</span><button class="go" id="timingHit">ACERTAR!</button></div><p class="timingHint" id="timingFeedback">O professor está observando sua execução.</p>`;document.body.append(d);
+ let hits=0,misses=0,marker=0,dir=1,last=performance.now(),active=true;
+ const zona=d.querySelector('.timingGreen');zona.style.left=(50-nivelBarra().z*50)+'%';zona.style.width=nivelBarra().z*100+'%';
+ const markerEl=d.querySelector('#timingMarker'),feedback=d.querySelector('#timingFeedback'),bar=d.querySelector('#timingBar');
+ const animate=now=>{if(!active||!d.isConnected)return;const dt=Math.min(.04,(now-last)/1000);last=now;marker+=dir*dt*.43*nivelBarra().v;if(marker>=1){marker=1;dir=-1}else if(marker<=0){marker=0;dir=1}markerEl.style.left=(marker*100)+'%';treinoFrame=requestAnimationFrame(animate)};treinoFrame=requestAnimationFrame(animate);
+ function tentar(){if(!active)return;const ok=Math.abs(marker-.5)<=nivelBarra().z/2;
+  if(ok){hits++;treinoAnim.animStart=performance.now();feedback.textContent=ex.msg;feedback.style.color='#8df0a9';d.querySelector('#timingCount').textContent=`Acertos: ${hits}/10`;if(hits>=10){active=false;cancelAnimationFrame(treinoFrame);treinoFrame=null;setTimeout(()=>{fechaTreinoGuiado();save.etapaAula=n+1;save.repsEtapa=0;save.st=save.st||{f:0,r:0,v:0,t:0};if(n===0)save.st.r=Math.min(30,(save.st.r||0)+1);else if(n===1){save.st.r=Math.min(30,(save.st.r||0)+1);save.st.v=Math.min(30,(save.st.v||0)+1)}else{save.st.t=Math.min(30,(save.st.t||0)+1);save.st.r=Math.min(30,(save.st.r||0)+1)}save.aquecimentos=(save.aquecimentos||0)+1;save.horaJogo=Math.min(21*60,19*60+30+(n+1)*18);grava();menu(`${ex.nome} concluído! Você acertou 10 movimentos.`,[[n===4?'Finalizar treino':'Próximo exercício',abreTreinoGuiado]])},750)}
+  }else{misses++;feedback.textContent='Mestre: Não foi no tempo certo. Corrija a execução e tente novamente.';feedback.style.color='#ffd18a';}
+ }
+ d.querySelector('#timingHit').onclick=tentar;bar.onclick=tentar;
+}
+repetirTreino=function(){if(!save.aulaAtiva)save.aulaAtiva=true;if(diaDeLuta()){const l=save.lutasDoDia||0;return menu(`Luta ${l+1} de 3\nEscolha seu parceiro de treino.`,[['Lutar com Tuca',()=>lutaAgendada('Tuca')],['Lutar com Lia',()=>lutaAgendada('Lia')],['Voltar',dojo]])}abreTreinoGuiado()};
+
+
+// ===== POLIMENTO DOS TREINOS GUIADOS =====
+// Bonecos adicionais para a volta coletiva do tatame (visão superior).
+treinoRunners=Array.from({length:5},()=>{const b=Boneco();b.g.visible=false;viste(b,0x222222,0xf2f2f2,0xc68642,0xffffff);b.g.scale.setScalar(.78);return b});
+// A barra mantém a mesma mecânica nos três exercícios; erros não contam e o professor orienta.
+const abreTreinoGuiadoAnterior=abreTreinoGuiado;
+abreTreinoGuiado=function(){
+ const n=save.etapaAula||0;
+ if(n>=5){fechaTreinoGuiado();save.aulaAtiva=false;save.cansado=true;save.horaJogo=21*60;grava();return menu('Treino concluído! O professor encerrou a aula. Agora volte para casa e descanse.',[['Ir para casa',()=>{px=-9;pz=1.8;rumo=0;cidadeVai()}]])}
+ abreTreinoGuiadoAnterior();
+ const panel=document.getElementById('timingTrainer');if(!panel)return;
+ const title=panel.querySelector('h2');if(title&&TREINOS_GUIADOS[n]?.kind==='run')title.textContent='Corrida em volta do tatame · visão superior';
+ const hint=panel.querySelector('p');if(hint&&TREINOS_GUIADOS[n]?.kind==='run')hint.textContent='Vista de cima: corra junto com a turma. Acerte o verde 10 vezes.';
+};
+// A cada 10 acertos, conclui a etapa e só então oferece o próximo exercício.
+// Corrige também a transição da noite: a data avança para a próxima aula, não reinicia na segunda.
+const dormirComCalendarioAnterior=dormir;
+dormir=function(){
+ const antes=save.diasCarreira||0;
+ dormirComCalendarioAnterior();
+ const atual=save.diasCarreira||antes;
+ if(atual<=antes){const w=dataCarreira().getUTCDay();const idx=w===0?6:w-1;const salto=idx===4?3:idx===0||idx===2?2:([0,2,4].find(x=>x>idx)??7)-idx;save.diasCarreira=antes+(salto||7);grava();}
+ atualizaRelogio();
+};
+// O botão de treino permanece visível no painel da academia, inclusive após concluir a aula.
+const dojoFinalAnterior=dojo;
+dojo=function(){
+ dojoFinalAnterior();
+ if(!save.hist||modo!=='dojo')return;
+ const b=$('baixo'),fila=b.querySelector('.fila');if(!fila)return;
+ let start=[...fila.querySelectorAll('button')].find(x=>/Começar aula de hoje|Treino do dia concluído|Aguardar próxima aula/.test(x.textContent));
+ if(!start){start=document.createElement('button');fila.append(start)}
+ if(save.cansado){start.textContent='Treino do dia concluído';start.disabled=true;start.title='Volte para casa e durma para avançar o calendário'}
+ else if(!aulaHoje()){start.textContent='Aguardar próxima aula';start.disabled=true;start.title='As aulas são segunda, quarta e sexta, às 19:30'}
+ else{start.textContent='Começar aula de hoje · 19:30';start.disabled=false;start.onclick=iniciarAula}
+ atualizaRelogio();
+};
+
+
+
+// ===== AJUSTES DE ANIMAÇÃO, GUARDA E DESLOCAMENTO CASA/ACADEMIA =====
+let returningHome=false;
+// Guarda mais aberta: os dois rostos ficam separados e as mãos não atravessam a cabeça.
+// Arm lock com os atletas mais espaçados, cotovelos/joelhos recolhidos e cabeças livres.
+// O fim do treino deixa o atleta do lado de fora da academia; ele precisa caminhar até casa.
+const abreTreinoComSaida=abreTreinoGuiado;
+abreTreinoGuiado=function(){
+ const n=save.etapaAula||0;
+ if(n>=5){
+  fechaTreinoGuiado();fimDoDia('Aquecimento concluído!');
+  return;
+ }
+ abreTreinoComSaida();
+};
+// Retira o antigo botão que teleportava o jogador para a porta de casa.
+const cidadeVaiSemTeleporte=cidadeVai;
+cidadeVai=function(){
+ cidadeVaiSemTeleporte();
+ const painel=$('baixo');
+ [...painel.querySelectorAll('button')].forEach(b=>{if(/Voltar para casa/i.test(b.textContent))b.remove()});
+};
+// O botão de treino e os atalhos de conversa não podem reabrir o dojo enquanto o personagem está cansado.
+const dojoAntesDoBloqueio=dojo;
+dojo=function(){
+ dojoAntesDoBloqueio();
+};
+
+// ===== 3 BATIDINHAS, ÁRBITRO E PRÊMIO =====
+const _fa3=fimAperto;fimAperto=v=>{const a=aperto;if(!a)return;const ok=(a.q==0)==v;if(!ok)return _fa3(v);
+ aperto=null;bate={q:1-a.q,t:performance.now()};$('baixo').innerHTML='';titulo('Bateu! Tap, tap, tap');
+ setTimeout(()=>{bate=null;if(modo!='luta')return;aperto=a;_fa3(v)},1600)};
+const _fh3=fimHist;fimHist=g=>{const x=duel;if(!x||!x.camp)return _fh3(g);if(arb)return;
+ vivo=false;arb={g};const j=npc(4);viste(j,0x222222,0x16161a,0xc68642,0x111111);j.sk=true;$('baixo').innerHTML='';titulo('O árbitro levanta o braço do vencedor!');
+ setTimeout(()=>{arb=null;if(modo!='luta')return;npc(4).g.visible=false;if(g&&x.camp==8){save.dinheiro=(save.dinheiro||0)+30;grava()}_fh3(g);
+  if(g&&x.camp==8){const p=$('baixo').querySelector('p');if(p)p.textContent+=' Prêmio: 30 moedas!'}},3000)};
+const _cn=cenario;cenario=m=>{bate=arb=null;_cn(m)};
+// ===== ABA DE TÉCNICAS =====
+let tec=null;
+Object.assign(POS,{
+ aberta:[Q([-.5,.5,-.35,1.1,-.02,.75,-.02,.7,-.95,.08,-.92,.08],1,.35,[-.14,.14,-.34,.34]),Q([.2,.2,.8,.25,.35,.55,.4,.5,-.36,.6,-.36,.56],-1,.3,[-.2,.2,-.16,.16])],
+ meia:[Q([-.2,.45,.3,.72,.75,.3,.65,.35,-.8,.08,-.5,.08],1,.4,[-.25,.25,-.3,.3]),Q([.05,.2,.65,.22,.6,.6,.35,.55,-.5,.45,-.7,.08],-1,.2,[-.2,.2,-.05,.25])],
+ joelho:[Q([-.1,.68,.12,1.22,.55,.6,.35,.75,.12,.4,-.6,.08],1,.3,[-.1,.15,.05,.5]),CHAO]});
+M.guarda0.push(G('Abrir guarda','aberta',.85,6,0,0),G('Fechar meia-guarda','meia',.8,6,0,0));
+M.lado1.push(G('Joelho na barriga','joelho',.75,8,2));
+Object.assign(M,{
+ aberta0:[G('Raspagem','montada',.55,14,2),F('Triângulo','triangulo',.45),F('Omoplata','omoplata',.35),G('Repor guarda','guarda',.8,6,0,0)],
+ aberta1:[G('Passar guarda','lado',.6,12,3),G('Joelho na barriga','joelho',.45,12,2),G('Soltar e levantar','pe',.75,8,0)],
+ meia0:[G('Raspagem','montada',.45,14,2),F('Kimura','kimura',.35),G('Repor guarda','guarda',.7,8,0,0)],
+ meia1:[G('Passar guarda','lado',.65,12,3),G('Montar','montada',.4,14,4)],
+ joelho1:[G('Montar','montada',.7,10,4),F('Armlock','armlock',.4)],
+ joelho0:[G('Escapar','guarda',.5,12,0,0)]});
+const NOMEPOS={aberta1:'Por cima na guarda aberta',aberta0:'Guarda aberta',meia1:'Por cima na meia-guarda',meia0:'Meia-guarda',joelho1:'Joelho na barriga',joelho0:'Com o joelho na barriga',pe:'Em pé',guarda1:'Por cima na guarda',guarda0:'Fazendo guarda',lado1:'Cem quilos, por cima',lado0:'Cem quilos, por baixo',montada1:'Montado',montada0:'Montado, por baixo',costas1:'Nas costas',costas0:'Com o adversário nas costas'};
+const TECS=Object.entries(M).flatMap(([k,l])=>l.map(m=>{const base=k.replace(/[01]$/,''),baixo=k.endsWith('0');
+ const inv=p=>baixo?[p[1],p[0]]:p;let fimP;
+ if(m.sub)fimP=SUB[m.sub];else fimP=m.cima?POS[m.to]:[POS[m.to][1],POS[m.to][0]];
+ return{n:m.n,de:NOMEPOS[k],sub:!!m.sub,a:inv(POS[base]),b:fimP}}));
+function verTec(x){ult=cur=null;memo={};tec={...x,t0:rel.elapsedTime};titulo(x.n);$('tecInfo').textContent=`${x.de} → ${x.n}${x.sub?' (finalização)':''}. Você é o de kimono branco.`}
+let angTec=.35;
+function tecnicas(){cenario('tec');fin=aperto=mira=null;viste(bon[0],save.cab,0xf2f2f2,0xd9a066,0xffffff);viste(bon[1],0x222222,0x1f4fa8,0xc68642,0x1f5fd0);
+ const b=$('baixo');b.innerHTML='<p id="tecInfo"></p><div class="fila" style="max-height:30vh;overflow-y:auto"></div>';
+ TECS.forEach(x=>{const k=document.createElement('button');k.textContent=`${x.n} · ${x.de}`;k.onclick=()=>verTec(x);b.lastChild.append(k)});
+ const gc=document.createElement('button');gc.textContent='Mudar ângulo';gc.onclick=()=>angTec+=Math.PI/4;b.append(gc);
+ const v=document.createElement('button');v.className='go';v.textContent='Voltar ao lobby';v.onclick=()=>{b.innerHTML='';$('nome').textContent='';lobby()};b.append(v);verTec(TECS[0])}
+const _lb5=lobby;lobby=()=>{_lb5();const k=document.createElement('button');k.textContent='Técnicas';k.onclick=tecnicas;const o=$('lobby').querySelector('button');o?o.parentNode.append(k):$('lobby').append(k)};
+// ===== AJUSTES DE POSE =====
+const troca=(p,o)=>Object.entries(o).forEach(([k,v])=>p[+k]=v);
+troca(MONT,{13:.05,18:-.27,19:.27});troca(PASS,{13:.1,18:-.2,19:.2});
+['kimura','americana'].forEach(k=>troca(SUB[k][0],{13:.12,18:-.22,19:.22}));
+// controle nas costas pela cintura (não parece mata-leão)
+troca(POS.costas[0],{4:.16,5:.52,6:.12,7:.6});troca(POS.costas[1],{4:.22,5:.45,6:.24,7:.5});
+SUB.mataleao=[Q([-.3,.24,-.34,.83,.06,.97,-.12,1.1,.4,.18,.42,.18],1,.55,[.15,.06,-.17,.17]),Q([.04,.24,-.02,.82,.1,.94,.14,.9,.82,.08,.9,.08],1,.25,[-.08,.08,-.34,.34])];
+SUB.omoplata=[Q([0,.22,.34,.74,.4,.55,.38,.5,-.34,.5,-.24,.3],1,.5,[.2,.42,.46,.4],-.42),Q([.4,.5,-.18,.28,-.42,.05,.12,.6,.85,.08,.95,.08],-1,.1,[.24,-.28,-.2,.2])];
+SUB.americana=[Q([.05,.44,.55,.82,.93,.14,.99,.18,-.38,.08,-.34,.08],1,.12,[-.42,-.36,-.27,.27]),Q([.05,.2,.65,.2,.97,.09,.2,.5,-.55,.08,-.42,.08],-1,.1,[-.44,.2,-.3,.3])];
+SUB.armlockM=[Q([.62,.4,1.17,.22,.62,.74,.66,.72,.14,.46,.34,.34],-1,.1,[-.06,.04,-.06,.12],.26),Q([.05,.2,.65,.2,.64,.78,.3,.4,-.55,.08,-.42,.08],-1,.1,[.2,-.2,-.3,.3])];
+M.montada1.forEach(m=>{if(m.n=='Armlock')m.sub='armlockM'});
+// ===== MOVIMENTOS EM ETAPAS (quem faz o golpe é o 1º de cada par) =====
+const LEV=[[Q([.25,.22,.48,.72,.02,.82,.88,.04,-.2,.08,.2,.1],-1,.2,[-.15,.34,-.2,.24]),Q([-.45,.55,-.34,1.12,-.02,.9,-.04,.86,-.95,.08,-.9,.08],1,.3)],
+ [Q([.34,.68,.2,1.22,-.1,1.2,.68,.04,-.08,.07,.78,.07],-1,0,[-.15,.34,-.2,.24]),Q([-.55,.88,-.42,1.45,-.05,1.2,-.08,1.1,-.8,.07,-.35,.07])]];
+const RASP=[[Q([.18,.26,.66,.4,.12,.75,.16,.7,-.5,.4,-.3,.12],-1,.6,[-.16,.16,-.3,.3]),Q([-.2,.58,.22,.9,.75,.45,.6,.4,-.82,.08,-.7,.08],1,.3)],
+ [Q([.05,.42,.2,.95,-.1,.8,-.05,.75,.4,.12,.5,.1],-1,.3,[-.2,.2,-.3,.3],-.34),Q([-.15,.6,-.55,.55,-.3,.8,-.6,.1,.35,.6,.3,.35],1,.3,[-.2,.2,-.2,.25],.34)]];
+const VIA={'Levantar':LEV,'Soltar e levantar':LEV,'Virar e levantar':LEV,'Raspagem':RASP,'Raspagem de tesoura':RASP,
+ 'Arm drag':[[Q([-.45,.95,-.27,1.52,.14,1.26,.08,1.18,-.72,.07,-.25,.07]),Q([.55,1,.42,1.58,.08,1.24,.14,1.2,.3,.07,.8,.07],-1)],
+  [Q([-.02,.95,.16,1.5,.3,1.24,.34,1.16,-.3,.07,.2,.07],1,0,[-.2,.2,-.22,.22],-.5),Q([.38,.98,.08,1.45,-.28,1.15,-.1,1.05,.2,.07,.66,.07],-1)],
+  [Q([.72,.95,.52,1.5,.18,1.18,.16,1.12,.6,.07,1.05,.07],-1,0,[-.1,.1,-.3,.3]),Q([.3,.98,.14,1.54,-.22,1.3,-.14,1.1,.05,.07,.42,.07],-1)]],
+ 'Baiana':[[Q([-.62,.68,-.34,1.18,.02,.95,.02,.9,-.92,.07,-.36,.07]),Q([.55,1,.45,1.56,.05,1.3,.05,1.15,.36,.07,.82,.07],-1)],
+  [Q([-.18,.52,.18,.92,.56,.6,.58,.55,-.72,.08,.1,.08],1,0,[-.3,.3,-.2,.24]),Q([.52,1,.46,1.58,.14,1.2,.2,1.1,.4,.07,.82,.07],-1)],
+  [Q([.02,.66,.32,1.08,.62,.82,.62,.76,-.5,.07,.12,.07],1,0,[-.3,.3,-.2,.24]),Q([.55,.82,1.02,1.05,.6,1.2,.7,1.1,.12,.5,.2,.42],-1,.2)]],
+ 'Passar guarda':[[Q([-.5,.8,-.18,1.2,.12,.62,.14,.6,-.9,.07,-.6,.07]),LADO.length?Q([.14,.24,.74,.22,.1,.6,.1,.6,-.35,.45,-.3,.35],-1,.3):0],
+  [Q([-.1,.7,.34,.92,.72,.5,.5,.45,-.55,.07,-.25,.07],1,0,[-.2,.3,-.2,.2],.48),LADO]],
+ 'Escapar':[[Q([.34,.2,.02,.56,.14,.8,.2,.74,.85,.08,.95,.08],1,.2,[-.1,.1,-.34,.34]),Q([-.34,.26,-.4,.85,0,.75,-.1,.8,.3,.3,.35,.25],1,.55,[-.2,.2,-.3,.3])],
+  [Q([.3,.22,-.28,.22,-.1,.6,-.05,.55,.75,.08,.85,.3],1,.3,[-.2,.2,-.3,.3],.3),Q([-.2,.5,-.35,1.02,-.3,.6,-.2,.55,-.6,.08,.1,.1],1,.4,[-.2,.2,-.3,.3],-.3)]]
+};
+// escolhe o lado que exige menos troca, para ninguém virar do nada
+let ult=null,memo={},anim=null;
+function orienta(par,quem){const chave=quem+JSON.stringify(par);if(ult&&memo.k===chave)return memo.r;
+  const ops=[0,1].map(esp=>{const x=[];x[quem]=par[0].slice();x[1-quem]=par[1].slice();if(esp)x.forEach(p=>{for(let i=0;i<12;i+=2)p[i]=-p[i];p[12]=-p[12]});return x});
+  const custo=x=>x.reduce((n,p,i)=>n+Math.abs(p[0]-ult[i][0])+Math.abs(p[2]-ult[i][2])+Math.abs(p[12]-ult[i][12])*.15,0);
+  const res=ult?(custo(ops[1])<custo(ops[0])-.05?ops[1]:ops[0]):ops[quem?1:0];memo={k:chave,r:res};ult=res;return res}
+alvo=function(){if(anim){const n=Math.floor((rel.elapsedTime-anim.t0)/.6);if(!fin&&n<anim.f.length)return orienta(anim.f[n],anim.q);anim=null}
+  return fin?orienta(SUB[fin.sub],fin.quem):orienta(POS[pos],topo)};
+const _t7=tenta;tenta=(q,m,t)=>{const antes=pos+topo;_t7(q,m,t);if(!fin&&antes!==pos+topo&&VIA[m.n])anim={f:VIA[m.n],q,t0:rel.elapsedTime}};
+const _c7=cenario;cenario=m=>{ult=anim=null;memo={};_c7(m)};
+TECS.forEach(x=>x.seq=[x.a,...(x.sub?[]:VIA[x.n]||[]),x.b]);
+// ===== FIM DA LUTA: os dois voltam a ficar em pé =====
+const _alFim=alvo;alvo=function(){if(modo==='luta'&&!vivo&&!bate){anim=null;return orienta(POS.pe,0)}return _alFim()};
+// ===== ORIENTAÇÃO FIXA: o lado só muda quando o golpe realmente inverte (raspagem) =====
+let eixo=0,estavaEmPe=true,viraDepois=false;
+const ESPELHADAS=new Set([SUB.armlock,SUB.triangulo,...VIA['Escapar']]),EM_PE=new Set([POS.pe,SUB.guilhotina,SUB.voador]);
+function monta(par,quem,esp){const x=[];x[quem]=par[0].slice();x[1-quem]=par[1].slice();if(esp)x.forEach(p=>{for(let i=0;i<12;i+=2)p[i]=-p[i];p[12]=-p[12]});return x}
+const _or=orienta;orienta=(par,quem)=>modo==='tec'?monta(par,quem,ESPELHADAS.has(par)):_or(par,quem);
+TECS.forEach(x=>{if(x.n.startsWith('Raspagem')){const b=x.b.slice();ESPELHADAS.add(b);x.seq[x.seq.length-1]=b}});
+alvo=function(){
+ if(modo!=='luta')return ladeia(POS[pos],topo);
+ if(!vivo&&!bate){anim=null;estavaEmPe=true;return orienta(POS.pe,0)}
+ let par,quem;
+ anim=null;if(anim){const n=Math.floor((rel.elapsedTime-anim.t0)/.7);if(!fin&&n<anim.f.length){par=anim.f[n];quem=anim.q}else anim=null}
+ if(!par){if(viraDepois){eixo^=1;viraDepois=false}par=fin?SUB[fin.sub]:POS[pos];quem=fin?fin.quem:topo}
+ const chave=quem+JSON.stringify(par);if(ult&&memo.k===chave)return ult;
+ const ops=[0,1].map(e=>monta(par,quem,e)),custo=x=>x.reduce((n,p,i)=>n+quatDe(ult[i]).angleTo(quatDe(p))+Math.abs((p[0]+p[2])-(ult[i][0]+ult[i][2]))*.5,0);
+ ult=ult?(custo(ops[1])<custo(ops[0])-.01?ops[1]:ops[0]):ops[quem?1:0];memo={k:chave,r:ult};return ult};
+const _t9=tenta;tenta=(q,m,t)=>{const antes=pos+topo;_t9(q,m,t);if(m.n.startsWith('Raspagem')&&!fin&&antes!==pos+topo)viraDepois=true};
+const _c9=cenario;cenario=m=>{cur=tr=null;eixo=0;estavaEmPe=true;viraDepois=false;_c9(m)};
+// ===== 1 PONTO DE ESTATÍSTICA POR VITÓRIA =====
+const _rg=registra;registra=g=>{if(g&&duel){iniciaPontos();save.serie=(save.serie||0)+1;if(save.serie>=3){save.serie=0;save.nivel=Math.min(220,save.nivel+2);save.livres++}if(fin&&duel.r>save.faixa)save.livres+=2}_rg(g)};
+// ===== EFEITOS E TELA DA ÁRVORE =====
+const _op15=opcoes;opcoes=q=>q?_op15(q):_op15(q).filter(m=>sabe(m.n));
+const _lu15=luta;luta=(n,h,c)=>{_lu15(n,h,c);const x=10*(tenho('folego1')+tenho('folego2'));st[0].max+=x;st[0].f+=x;hud();botoes()};
+const _tn15=tenta;tenta=(q,m,t)=>{if(q&&tenho('defesa1'))m={...m,ch:m.ch*.93};_tn15(q,m,t)};
+function arvore(sel){let d=$('arv');if(!d){d=document.createElement('div');d.id='arv';document.body.append(d)}d.hidden=false;
+ const xy=h=>[40+CAT[h[1]][2]*240+h[8]*80,95+h[9]*120];let l='',n='';
+ Object.values(CAT).forEach(([nome,cor,i])=>l+=`<rect x="${i*240+4}" y="6" width="232" height="520" rx="18" fill="${cor}14" stroke="${cor}55"/><text x="${i*240+120}" y="38" text-anchor="middle" fill="${cor}" font-size="18" font-weight="900">${nome}</text>`);
+ HAB.forEach(h=>{const[x,y]=xy(h),cor=CAT[h[1]][1],on=tenho(h[0]),pode=!on&&pontos()>=custo(h)&&save.nivel>=h[4]&&(!h[5]||tenho(h[5]));
+  if(h[5]){const[a,b]=xy(HAB.find(p=>p[0]===h[5]));l+=`<path d="M${a} ${b}C${a} ${b+60} ${x} ${y-60} ${x} ${y}" fill="none" stroke="${on?cor:'#536078'}" stroke-width="${on?6:3}"/>`}
+  n+=`<g data-h="${h[0]}" tabindex="0" role="button" aria-label="${h[3]}" style="cursor:pointer">${sel===h[0]?`<circle cx="${x}" cy="${y}" r="37" fill="none" stroke="#fff" stroke-width="3"/>`:''}<circle cx="${x}" cy="${y}" r="30" fill="${on?cor:'#1b2740'}" stroke="${on?'#fff':pode?cor:'#536078'}" stroke-width="4" ${pode?'stroke-dasharray="7 5"':''} ${on?`style="filter:drop-shadow(0 0 9px ${cor})"`:''}/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" opacity="${on||pode?1:.45}">${h[2]}</text>${on||pode?'':`<text x="${x+22}" y="${y+28}" text-anchor="middle" font-size="17">🔒</text>`}<text x="${x}" y="${y+48}" text-anchor="middle" font-size="${h[3].length>13?9:11}" fill="#fff">${h[3]}</text>${on?'':`<circle cx="${x-24}" cy="${y-22}" r="11" fill="#f2b632"/><text x="${x-24}" y="${y-18}" text-anchor="middle" font-size="11" font-weight="900" fill="#14213d">${custo(h)}</text>`}</g>`});
+ const h=HAB.find(x=>x[0]===sel);let info='<p>Toque em uma habilidade para ver os detalhes.</p>';
+ if(h){const pai=h[5]&&HAB.find(x=>x[0]===h[5])[3],on=tenho(h[0]),pode=!on&&pontos()>=custo(h)&&save.nivel>=h[4]&&(!h[5]||tenho(h[5]));
+  info=`<p><b>${h[2]} ${h[3]}</b>: ${h[7]}<br><small>Requer nível ${h[4]}${pai?' + '+pai:''} · custa ${custo(h)} ponto(s)</small></p><button class="go" id="lib" ${pode?'':'disabled'}>${on?'✔ Desbloqueada':pode?'Desbloquear':save.nivel<h[4]?'🔒 Precisa do nível '+h[4]:h[5]&&!tenho(h[5])?'🔒 Libere antes: '+pai:'🔒 Faltam pontos'}</button>`}
+ const rola=d.querySelector('.rola'),sx=rola?rola.scrollLeft:0,sy=rola?rola.scrollTop:0;
+ d.innerHTML=`<header><b>Árvore de evolução</b><span>Nível ${save.nivel} · ${pontos()} ponto(s)</span><button id="fecha">Fechar</button></header><div class="rola"><svg viewBox="0 0 720 532">${l}${n}</svg></div><footer>${info}</footer>`;
+ d.querySelector('.rola').scrollTo(sx,sy);d.querySelector('#fecha').onclick=()=>d.hidden=true;
+ d.querySelectorAll('[data-h]').forEach(g=>{g.onclick=()=>arvore(g.dataset.h);g.onkeydown=e=>{if(e.key==='Enter')arvore(g.dataset.h)}});
+ const b=d.querySelector('#lib');if(b)b.onclick=()=>{libera(sel);arvore(sel)}}
+const _lb15=lobby;lobby=()=>{_lb15();const k=document.createElement('button');k.textContent='🌳 Habilidades';k.onclick=()=>arvore();$('lobby').querySelector('.fila').append(k)};
+let corre=false;const bCorre=document.createElement('button');bCorre.id='correr';bCorre.textContent='🏃 Correr (Shift)';bCorre.onclick=()=>{corre=!corre;bCorre.classList.toggle('sel',corre);bCorre.blur()};document.body.append(bCorre);
+let shift=false;addEventListener('keydown',e=>{if(e.key==='Shift')shift=true});addEventListener('keyup',e=>{if(e.key==='Shift')shift=false});addEventListener('blur',()=>shift=false);
+setInterval(()=>bCorre.style.display=modo==='cidade'||modo==='viagem'?'block':'none',200);
+// ===== NOME DO PERSONAGEM =====
+const _lb7=lobby;lobby=()=>{_lb7();const c=document.createElement('input');c.maxLength=16;c.placeholder='Nome do personagem';c.value=save.nome||'';c.style.cssText='padding:10px;border-radius:8px;font:inherit;text-align:center';
+  c.onchange=c.oninput=()=>{save.nome=c.value.trim();grava()};const b=$('lobby').querySelector('button');(b?b.parentNode:$('lobby')).append(c)};
+const _hud=hud;hud=()=>{if(st&&save.nome)st[0].n=save.nome;_hud()};
+const _fl=fala;fala=(l,f,i)=>_fl(save.nome?l.map(x=>x.replace(/^Você:/,()=>save.nome+':')):l,f,i);
+// ===== ACADEMIA FECHADA DE MANHÃ =====
+const _dj10=dojo;dojo=()=>{if(save.hist&&!save.cansado&&cedo())return menu('A academia está fechada de manhã. Volte pra casa e espere a hora do treino (19:30).',[['Ok',()=>{$('baixo').innerHTML=''}]]);if(!save.cenaPaiFeita&&save.diasCarreira>0&&!save.cansado)return cenaPaiNaAcademia();_dj10()};
+</script><script>
+// ===== 5 SAVES =====
+function telaSaves(novo){const e=$('lobby');e.innerHTML='<h2></h2><div class="saves"></div>';
+ e.firstChild.textContent=novo?'Nova carreira: escolha um save':'Suas carreiras';const l=e.lastChild;
+ const bt=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);l.append(b)};let n=0;
+ for(let i=1;i<=5;i++){const d=ler(i),tem=d&&d.hist;if(!novo&&!tem)continue;n++;
+  const info=tem?`Faixa ${BELTS[d.faixa||0][0]} · nível ${d.nivel} · dia ${d.dia||1}`:'vazio';
+  bt(`Save ${i}: ${info}`,b=>{if(!novo){usaSlot(i);return cidadeVai()}
+   if(tem&&!b.dataset.ok){b.dataset.ok=1;b.textContent=`Apagar o Save ${i}? Toque de novo`;return}
+   slot=i;zera({});grava();criar(true)})}
+ if(!novo&&!n){e.firstChild.textContent='Nenhuma carreira ainda';bt('Nova carreira',()=>telaSaves(true))}
+ bt('Voltar',lobby)}
+function zera(d){for(const k in save)delete save[k];Object.assign(save,JSON.parse(PADRAO),d);iniciaPontos();
+ save.dataInicio=save.dataInicio||'2026-01-05T12:00:00';save.horaJogo=save.horaJogo||19*60+30;save.dia=save.dia||1;
+ for(const k of ['diaSemana','aulasFeitas','lutasDoDia','etapaAula','diasCarreira'])save[k]=save[k]||0;
+ if(save.faixa===undefined){let b=0;while(b<8&&save.nivel>=INI[b+1])b++;save.faixa=b}
+ if(save.log===undefined)Object.assign(save,{log:[],v:0,d:0,tr:0,ex:[],xp:0});if(!save.corte)save.corte="curto";if(!Array.isArray(save.alunosNovos))save.alunosNovos=[];
+ px=-9;pz=1.8;rumo=0;returningHome=false;aperta.clear();dx=dz=0}
+function usaSlot(i){slot=i;zera(ler(i));grava()}
+// ===== CONTROLE DE TOQUE =====
+if(matchMedia('(pointer:coarse)').matches){
+ const j=document.createElement('div');j.id='joy';j.hidden=true;j.innerHTML='<i></i>';document.body.append(j);let id=null;
+ const para=()=>{id=null;dx=dz=0;j.firstChild.style.transform=''};
+ const move=e=>{if(e.pointerId!==id)return;const r=j.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+  const m=Math.hypot(x,y),k=Math.min(1,42/(m||1));j.firstChild.style.transform=`translate(${x*k}px,${y*k}px)`;
+  dx=Math.abs(x)>16?Math.sign(x):0;dz=Math.abs(y)>16?Math.sign(y):0};
+ j.onpointerdown=e=>{id=e.pointerId;j.setPointerCapture(id);move(e)};j.onpointermove=move;j.onpointerup=j.onpointercancel=para;
+ setInterval(()=>{const some=!((modo=='cidade'||modo=='viagem')&&$('lobby').hidden&&!pausa&&!$('baixo').querySelector('p'));if(some&&!j.hidden)para();j.hidden=some},150);
+ $('comecar').addEventListener('click',()=>{const p=document.documentElement.requestFullscreen?.();p?.catch(()=>{})})}
+</script>
+<script>
+// ===== CONTA (Firebase) =====
+// Cole aqui o código do seu projeto: Firebase > Configurações > Seus apps (web)
+const FIREBASE_CONFIG={apiKey:'AIzaSyCuNxqOfQcO87o54ss8BF6nJ7IphkNB1CU',authDomain:'faixa-branca-6ba3e.firebaseapp.com',projectId:'faixa-branca-6ba3e',storageBucket:'faixa-branca-6ba3e.firebasestorage.app',messagingSenderId:'347750586555',appId:'1:347750586555:web:5a4066dd2151a68594319e'};
+let auth=null,db=null,quem=null,espera=null,pronto_conta=false,aviso='',erroFirebaseCarregamento='';
+const doc_=()=>db.collection('saves').doc(quem.uid);
+function local(){const o={};for(let i=1;i<=5;i++){const d=ler(i);if(d)o['s'+i]=JSON.stringify(d)}if(pais)o.pais=pais;return o}
+function envia(){if(quem&&pronto_conta)doc_().set(local()).catch(()=>{aviso='Não consegui salvar na nuvem.'})}
+window.nuvem=()=>{clearTimeout(espera);espera=setTimeout(envia,1500)};
+async function baixa(){const nova=(await doc_().get({source:'server'})).data()||{};
+ if(PAISES[nova.pais]&&nova.pais!==pais){const muda=idiomaDe(nova.pais)!=IDIOMA;setPais(nova.pais);if(muda)setTimeout(()=>location.reload(),300)}
+ let antes=null;try{antes=localStorage.getItem('fb_uid')}catch(e){}
+ const outra=antes&&antes!==quem.uid,vale=d=>d&&(d.hist||d.nivel>1);
+ for(let i=1;i<=5;i++){const n=nova['s'+i]&&JSON.parse(nova['s'+i]),l=outra?null:ler(i);
+  const d=vale(n)&&(!vale(l)||(n.t||0)>(l.t||0))?n:l;
+  if(d){memoria[i]=JSON.stringify(d);try{localStorage.setItem(chave(i),memoria[i])}catch(e){}}
+  else{delete memoria[i];try{localStorage.removeItem(chave(i))}catch(e){}}}
+ try{localStorage.setItem('fb_uid',quem.uid)}catch(e){}
+ zera(ler(slot));pronto_conta=true;envia()}
+const ERROS={'auth/invalid-email':'E-mail inválido.','auth/weak-password':'A senha precisa de pelo menos 6 caracteres.','auth/email-already-in-use':'Esse e-mail já tem conta.','auth/invalid-credential':'E-mail ou senha errados.','auth/wrong-password':'E-mail ou senha errados.','auth/user-not-found':'E-mail ou senha errados.','auth/too-many-requests':'Muitas tentativas. Espere um pouco.','auth/network-request-failed':'Falha de conexão. Verifique a internet e tente novamente.','auth/operation-not-allowed':'O login por e-mail e senha não está ativado no Firebase.','auth/invalid-api-key':'A chave de configuração do Firebase é inválida.','auth/unauthorized-domain':'O endereço de origem não está autorizado no Firebase.','auth/web-storage-unsupported':'O navegador não permitiu o armazenamento necessário para a autenticação.','auth/internal-error':'O Firebase encontrou um erro interno. Tente novamente.'};
+function telaConta(msg=''){const e=$('lobby');
+ e.innerHTML='<h2>Conta</h2><div class="conta" id="telaDaConta"></div>';const c=e.lastChild;
+ const p=t=>{const x=document.createElement('p');x.textContent=t;c.append(x);return x};
+ const bt=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;c.append(b);return b};
+ const erro=x=>{console.error('Erro no Firebase Authentication:',x);telaConta((ERROS[x.code]||'Algo deu errado. Código: '+(x.code||'desconhecido')+'.')+(x.code&&ERROS[x.code]?' ('+x.code+')':''))};
+ if(quem){p('Conectado: '+(quem.displayName||quem.email.split('@')[0]));if(msg||aviso)p(msg||aviso);
+  const campo=(ph,t)=>{const x=document.createElement('input');x.placeholder=ph;x.type=t;x.maxLength=40;c.append(x);return x};
+  const nome=campo('Novo nome','text');bt('Mudar nome',()=>{const n=nome.value.trim();if(!n)return telaConta('Digite o novo nome.');quem.updateProfile({displayName:n}).then(()=>telaConta('Nome trocado.'),erro)});
+  const atual=campo('Senha atual','password'),nova=campo('Nova senha (6 ou mais)','password');
+  bt('Mudar senha',()=>quem.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(quem.email,atual.value)).then(()=>quem.updatePassword(nova.value)).then(()=>telaConta('Senha trocada.'),erro));
+  if(!pronto_conta)bt('Sincronizar',()=>baixa().then(()=>telaConta('Progresso sincronizado.'),erro));
+  bt('Sair da conta',()=>auth.signOut().then(()=>telaConta()))}
+ else{const em=document.createElement('input'),se=document.createElement('input');
+  em.placeholder='E-mail';em.autocomplete='email';em.autocapitalize='none';em.value=telaConta.nome||'';se.type='password';se.placeholder='Senha (6 ou mais)';c.append(em,se);
+  const conta=()=>{const t=telaConta.nome=em.value.trim();return t.includes('@')?t:t.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'')+'@jogador.example.com'};
+  const vai=f=>{const m=conta();if(!auth)return telaConta(erroFirebaseCarregamento||'Firebase ainda não carregou. Verifique a internet e tente novamente.');if(!se.value)return telaConta('Digite sua senha.');f(m,se.value).catch(erro)};
+  if(msg)p(msg);else if(!auth)p(erroFirebaseCarregamento|| (FIREBASE_CONFIG.apiKey?'Conectando ao Firebase...':'A conta online ainda não está ligada. Toque em Voltar.'));
+  const statusLogin=p(msg||'');
+  const botaoEntrar=bt('Entrar',()=>{statusLogin.textContent='O clique foi recebido. Verificando conexão com o Firebase...';botaoEntrar.disabled=true;const m=conta();if(!m.includes('@')){statusLogin.textContent='Digite um e-mail válido.';botaoEntrar.disabled=false;return}if(!se.value){statusLogin.textContent='Digite sua senha.';botaoEntrar.disabled=false;return}if(!auth){statusLogin.textContent=erroFirebaseCarregamento||'Firebase ainda não carregou. Verifique a internet.';botaoEntrar.disabled=false;return}const demora=setTimeout(()=>{statusLogin.textContent='O Firebase não respondeu em 15 segundos. Feche o jogo, abra de novo no Chrome ou Safari e tente outra vez.';botaoEntrar.disabled=false},15000);auth.signInWithEmailAndPassword(m,se.value).finally(()=>clearTimeout(demora)).then(cred=>{quem=cred.user;statusLogin.textContent='Login aceito! Carregando sua conta...';setTimeout(()=>telaConta('Login realizado. Sincronizando progresso...'),300)}).catch(x=>{console.error('Falha no botão Entrar:',x);const cod=x&&x.code?x.code:'sem-codigo';statusLogin.textContent='O Firebase respondeu com erro: '+cod+' — '+(ERROS[cod]||x.message||'erro não identificado');botaoEntrar.disabled=false})});
+  bt('Criar conta',()=>{if(!em.value.includes('@'))return telaConta('Para criar a conta, digite um e-mail de verdade.');vai((m,s)=>{try{localStorage.removeItem('fb_uid')}catch(e){}return auth.createUserWithEmailAndPassword(m,s)})});
+  bt('Esqueci a senha',()=>{if(!em.value.includes('@'))return telaConta('Digite o e-mail da conta e toque de novo.');vai(m=>auth.sendPasswordResetEmail(m).then(()=>telaConta('Se esse e-mail tiver conta, chegará um link para trocar a senha. Veja também o spam.')))})}
+ bt('Voltar',telaConfig)}
+const _lbConta=lobby;lobby=()=>{_lbConta();const f=$('lobby').querySelector('.fila');if(f){const b=document.createElement('button');b.textContent='Configurações';b.onclick=()=>telaConfig();f.append(b)}};
+function aplicaGraf(){const q=GRAF[graf][2];sol.castShadow=q>0;if(q&&sol.shadow.mapSize.x!==q){sol.shadow.mapSize.set(q,q);sol.shadow.map?.dispose();sol.shadow.map=null}size()}
+aplicaGraf();
+function telaConfig(){const e=$('lobby');e.innerHTML='<h2>Configurações</h2><div class="conta"></div>';const c=e.lastChild;
+ const titulo_=t=>{const x=document.createElement('p');x.textContent=t;c.append(x)};
+ const linha=(itens,sel,clic)=>{const f=document.createElement('div');f.className='fila';f.id='op'+c.children.length;itens.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;if(i==sel)b.className='sel';b.onclick=()=>{clic(i);telaConfig()};f.append(b)});c.append(f)};
+ titulo_('Gráficos');linha(GRAF.map(g=>g[0]),graf,i=>{graf=i;try{localStorage.setItem('fb_graf',i)}catch(x){}aplicaGraf()});
+ titulo_('Dificuldade da luta rápida');linha(['Fácil','Médio','Difícil'],save.difR??save.dif,i=>{save.difR=i;grava()});
+ const bt=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;c.append(b)};
+ bt('Conta',()=>telaConta());bt('Voltar',lobby)}
+if(FIREBASE_CONFIG.apiKey){const carrega=n=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}-compat.js`;x.onload=ok;x.onerror=()=>no(new Error('Não foi possível carregar o módulo Firebase: '+n));document.head.append(x)});
+ if(matchMedia('(pointer:coarse)').matches){try{Object.defineProperty(window,'indexedDB',{value:undefined,configurable:true})}catch(e){}}
+ carrega('app').then(()=>Promise.all([carrega('auth'),carrega('firestore')])).then(()=>{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();auth.languageCode='pt-BR';db=firebase.firestore();db.settings({experimentalAutoDetectLongPolling:true,merge:true});
+  auth.onAuthStateChanged(async u=>{quem=u;pronto_conta=false;aviso='';if(!u){if($('telaDaConta'))telaConta();return}
+   try{await baixa();aviso='Progresso sincronizado.'}catch(e){console.error('Erro ao sincronizar progresso:',e);aviso='Login realizado, mas não consegui sincronizar o progresso. Verifique a conexão.'}
+   if($('lobby').hidden)return;if($('telaDaConta'))telaConta(aviso);else if(modo=='lobby'&&$('lobby').querySelector('input[maxlength="16"]'))lobby()})}).catch(e=>{console.error('Falha ao iniciar Firebase:',e);erroFirebaseCarregamento='Não consegui carregar o Firebase neste navegador. Confira a internet e tente abrir o arquivo novamente. Detalhe: '+(e.message||'falha ao carregar os scripts');if($('telaDaConta'))telaConta(erroFirebaseCarregamento)})}
+</script>
+<script>
+// ===== PAÍSES, TORNEIOS, CIDADE DO HOTEL E MODO ASSISTIR (v22) =====
+const nomePais=c=>PAISES[c]?PAISES[c][IDIOMA=='es'?1:0]:'';
+function setPais(c){pais=c;try{localStorage.setItem('fb_pais',c)}catch(e){}}
+function telaPais(volta){const e=$('lobby');e.hidden=false;
+ e.innerHTML='<h2>Escolha seu país · Elige tu país</h2><div class="fila" style="width:min(520px,100%)"></div>';
+ Object.keys(PAISES).forEach(c=>{const b=document.createElement('button');b.textContent=PAISES[c][IDIOMA=='es'?1:0];if(c==pais)b.className='sel';
+  b.onclick=()=>{setPais(c);window.nuvem?.();if(idiomaDe(c)!=IDIOMA){try{sessionStorage.setItem('fb_direto',1)}catch(x){}location.reload()}else volta()};e.lastChild.append(b)})}
+const _lbPais=lobby;lobby=()=>{_lbPais();if(!pais)telaPais(lobby)};
+const _tcPais=telaConta;telaConta=msg=>{_tcPais(msg);const c=$('telaDaConta'),b=document.createElement('button');
+ b.textContent='País: '+(nomePais(pais)||'—');b.onclick=()=>telaPais(()=>telaConta());c.insertBefore(b,c.lastChild)};
+
+// bandeiras desenhadas para as costas do kimono
+const flagCache={};
+function texturaBandeira(c){if(flagCache[c])return flagCache[c];const cv=document.createElement('canvas');cv.width=256;cv.height=224;const x=cv.getContext('2d');
+ const r=(cor,a,b,w,h)=>{x.fillStyle=cor;x.fillRect(a,b,w,h)},bola=(cor,a,b,rr)=>{x.fillStyle=cor;x.beginPath();x.arc(a,b,rr,0,7);x.fill()},
+ tri=(cor,pts)=>{x.fillStyle=cor;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.fill()},H=160,
+ faixas=(...l)=>{const t=l.reduce((s,v)=>s+v[1],0);let y=0;l.forEach(([cor,p])=>{r(cor,0,y,256,H*p/t+1);y+=H*p/t})};
+ ({ar:()=>{faixas(['#74acdf',1],['#fff',1],['#74acdf',1]);bola('#f6b40e',128,80,18)},
+ bo:()=>faixas(['#d52b1e',1],['#f9e300',1],['#007934',1]),
+ br:()=>{r('#009b3a',0,0,256,H);tri('#fedf00',[[128,14],[238,80],[128,146],[18,80]]);bola('#002776',128,80,36)},
+ cl:()=>{faixas(['#fff',1],['#d52b1e',1]);r('#0039a6',0,0,80,80);bola('#fff',40,40,14)},
+ co:()=>faixas(['#fcd116',2],['#003893',1],['#ce1126',1]),
+ ec:()=>{faixas(['#ffd100',2],['#034ea2',1],['#ed1c24',1]);bola('#6b8f3a',128,80,22)},
+ gy:()=>{r('#009e49',0,0,256,H);tri('#fff',[[0,0],[256,80],[0,160]]);tri('#fcd116',[[0,8],[238,80],[0,152]]);tri('#000',[[0,0],[132,80],[0,160]]);tri('#ce1126',[[0,10],[116,80],[0,150]])},
+ py:()=>{faixas(['#d52b1e',1],['#fff',1],['#0038a8',1]);bola('#2e7d32',128,80,16)},
+ pe:()=>{r('#fff',0,0,256,H);r('#d91023',0,0,85,H);r('#d91023',171,0,85,H)},
+ sr:()=>{faixas(['#377e3f',2],['#fff',1],['#b40a2d',4],['#fff',1],['#377e3f',2]);bola('#ecc81d',128,80,20)},
+ uy:()=>{faixas(...[0,1,2,3,4,5,6,7,8].map(i=>[i%2?'#0038a8':'#fff',1]));r('#fff',0,0,90,89);bola('#fcd116',45,45,22)},
+ ve:()=>{faixas(['#ffcc00',1],['#00247d',1],['#cf142b',1]);for(let i=0;i<8;i++){const a=Math.PI*(1.1+i*.114);bola('#fff',128+Math.cos(a)*40,104+Math.sin(a)*30,4)}}})[c]();
+ r('#fff',0,H,256,64);x.fillStyle='#111';x.font='bold 34px system-ui';x.textAlign='center';x.fillText(nomePais(c).toUpperCase(),128,H+44,248);
+ return flagCache[c]=new THREE.CanvasTexture(cv)}
+function bandeira(b,c){if(b.placa){b.tronco.remove(b.placa);b.placa=null}if(!c)return;
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(.27,.24),new THREE.MeshBasicMaterial({map:texturaBandeira(c)}));p.position.set(-.19,.36,0);p.rotation.y=-Math.PI/2;b.tronco.add(p);b.placa=p}
+const semBandeiras=()=>[...bon,...extra].filter(Boolean).forEach(b=>bandeira(b,null));
+
+// ----- categorias -----
+const CATS={
+ novato:{n:'Novato',fases:['Semifinal','Final'],premio:30,meu:1.15,cpu:.8,d:-1},
+ experiente:{n:'Experiente',fases:['Quartas de final','Semifinal','Final'],premio:60,meu:1,cpu:1,d:0},
+ intermediario:{n:'Intermediário',fases:['Oitavas de final','Quartas de final','Semifinal','Final'],premio:100,meu:.9,cpu:1.15,d:1},
+ profissional:{n:'Profissional',grupos:true,premio:1000,meu:.6,cpu:1.45,d:2},
+ intercontinental:{n:'Intercontinental',grupos:true,premio:2000,meu:.5,cpu:1.6,d:3,flag:true}};
+Object.values(CATS).forEach(c=>{if(c.grupos){c.fases=['Grupos · 1ª luta','Grupos · 2ª luta','Grupos · 3ª luta','Oitavas de final','Quartas de final','Semifinal','Final'];c.dias=[1,1,1,2,2,3,3]}});
+const NOMES_T=['Mateo','Santiago','Thiago','Lucas','Joaquín','Diego','Bruno','Rafael','Nicolás','Martín','Gabriel','Sebastián','Andrés','Felipe','Emiliano','Caio','Tomás','Facundo','Iván','Pablo','Renan','Julián','Cristian','Vitor','Alan','Hugo','Marcos','Leandro','Ramiro','Kevin','Murilo','Esteban'];
+let especT=null,assiste=null,emLutaT=false;
+const torneio=()=>especT||save.torneio;
+function novoTorneio(cat,espec){const c=CATS[cat],qtd=c.grupos?32:2**c.fases.length,cods=Object.keys(PAISES);
+ const nomes=NOMES_T.slice().sort(()=>Math.random()-.5);
+ const j=Array.from({length:qtd},(_,i)=>({n:nomes[i],c:c.flag?cods[i%cods.length]:null,f:.6+Math.random(),v:0}));
+ if(!espec)j[0]={n:save.nome||'Você',c:c.flag?pais||'br':null,f:1,v:0,eu:true};
+ const t={cat,dia:1,fase:0,j,lutas:[],fora:false,fim:null};t.lutas=montaFase(t,j.map((_,i)=>i));return t}
+function grupo(t,g){return[0,1,2,3].map(i=>g*4+i).sort((a,b)=>t.j[b].v-t.j[a].v||(t.j[b].eu?1:0)-(t.j[a].eu?1:0)||t.j[b].f-t.j[a].f)}
+function montaFase(t,vivos){const c=CATS[t.cat],L=(a,b)=>({a,b,w:null});
+ if(c.grupos&&t.fase<3){const R=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]][t.fase],l=[];for(let g=0;g<8;g++)R.forEach(([a,b])=>l.push(L(g*4+a,g*4+b)));return l}
+ if(c.grupos&&t.fase==3){const q=[...Array(8)].map((_,g)=>grupo(t,g));return[0,1,2,3,4,5,6,7].map(i=>L(q[i][0],q[i^1][1]))}
+ return Array.from({length:vivos.length/2},(_,i)=>L(vivos[2*i],vivos[2*i+1]))}
+const minhaLuta=t=>t.lutas.find(l=>l.w===null&&(t.j[l.a].eu||t.j[l.b].eu));
+function decide(t,l,w){l.w=w;t.j[w].v++;if((t.j[l.a].eu||t.j[l.b].eu)&&!t.j[w].eu&&!(CATS[t.cat].grupos&&t.fase<3))t.fora=true}
+const sorteia=(t,l)=>{const a=t.j[l.a].f**3,b=t.j[l.b].f**3;return Math.random()*(a+b)<a?l.a:l.b};
+function avancaFase(){const t=torneio(),c=CATS[t.cat];t.lutas.forEach(l=>{if(l.w===null)decide(t,l,sorteia(t,l))});
+ if(t.fase==c.fases.length-1){t.fim=t.lutas[0].w;return}
+ const venc=t.lutas.map(l=>l.w);const fimGrupos=c.grupos&&t.fase==2;t.fase++;t.lutas=montaFase(t,venc);
+ if(fimGrupos&&t.j[0].eu&&!t.lutas.some(l=>t.j[l.a].eu||t.j[l.b].eu))t.fora=true}
+
+// ----- telas do torneio -----
+function painel(html,botoes){let d=$('tor');if(!d){d=document.createElement('div');d.id='tor';document.body.append(d);d.style.cssText='position:fixed;inset:0;z-index:52;overflow:auto;background:#0d1b2ef2;color:#fff;padding:20px 12px;text-align:center'}
+ d.hidden=false;d.innerHTML=`<div style="max-width:560px;margin:auto">${html}<div class="fila" style="margin-top:14px"></div></div>`;
+ const f=d.querySelector('.fila');botoes.forEach(([txt,fn,go])=>{const b=document.createElement('button');b.textContent=txt;if(go)b.className='go';b.onclick=fn;f.append(b)});return d}
+const fecharPainel=()=>{if($('tor'))$('tor').hidden=true};
+const rot=(t,i)=>{const p=t.j[i];return`<span style="${p.eu?'color:#f2b632;font-weight:800':''}">${p.n}${p.c?' ('+nomePais(p.c)+')':''}</span>`};
+function telaTorneio(){const t=torneio(),c=CATS[t.cat],m=minhaLuta(t),acabou=t.fim!==null;
+ cenario('torneio');
+ let h=`<h2>🏆 Torneio ${c.n}</h2><p>${c.grupos?`Dia ${t.dia} de 3 · `:''}${c.fases[t.fase]}</p>`;
+ if(acabou)h+=`<h3>Campeão: ${rot(t,t.fim)}</h3>`;
+ else if(t.fora&&!especT)h+='<p>Você foi eliminado. Dá para continuar acompanhando.</p>';
+ else if(m)h+=`<p><b>Sua luta:</b> ${rot(t,m.a)} × ${rot(t,m.b)}</p>`;
+ if(!especT&&c.grupos&&!acabou&&(c.premio))h+=save.faixa<=5?'<p>⚠️ Da faixa branca até a azul é impossível vencer este torneio.</p>':'<p>⚠️ Torneio muito difícil.</p>';
+ const b=[];const sair=()=>encerraTorneio();
+ if(acabou)b.push([especT?'Voltar':'Encerrar torneio',sair,true]);
+ else if(m)b.push(['Lutar',lutaTorneio,true]);
+ else{const prox=c.grupos&&c.dias[t.fase+1]>t.dia;b.push([prox?'Encerrar o dia e dormir no hotel':t.fase==c.fases.length-1?'Ver o campeão':'Próxima fase',proximaFase,true])}
+ b.push(['Assistir luta por luta',telaLutas],['Ver quem está ganhando',telaPlacar]);
+ if(!acabou)b.push([especT?'Voltar':t.fora?'Voltar para casa':'Desistir',()=>{if(especT||t.fora)return sair();painel('<p>Desistir do torneio? Você perde a vaga.</p>',[['Sim, desistir',sair],['Não',telaTorneio,true]])}]);
+ painel(h,b)}
+function telaLutas(){const t=torneio(),c=CATS[t.cat];
+ const d=painel(`<h2>${c.fases[t.fase]}</h2><div id="listaL" style="display:grid;gap:6px"></div>`,[['Voltar',telaTorneio,true]]);
+ t.lutas.forEach(l=>{if(t.j[l.a].eu||t.j[l.b].eu){if(l.w===null)return}
+  const b=document.createElement('button');b.innerHTML=`${rot(t,l.a)} × ${rot(t,l.b)} ${l.w===null?'▶ Assistir':'✔ '+t.j[l.w].n}`;if(l.w!==null)b.disabled=true;else b.onclick=()=>assistir(l);d.querySelector('#listaL').append(b)})}
+function telaPlacar(){const t=torneio(),c=CATS[t.cat];let h=`<h2>Placar</h2><p>${c.fases[t.fase]}</p>`;
+ if(c.grupos&&t.fase<3)for(let g=0;g<8;g++)h+=`<p><b>Grupo ${'ABCDEFGH'[g]}</b><br>${grupo(t,g).map(i=>rot(t,i)+' · '+t.j[i].v+' vit.').join('<br>')}</p>`;
+ else h+=t.lutas.map(l=>`<p>${rot(t,l.a)} × ${rot(t,l.b)}<br>${l.w===null?'<small>aguardando</small>':'Venceu: '+t.j[l.w].n}</p>`).join('');
+ painel(h,[['Voltar',telaTorneio,true]])}
+function proximaFase(){const t=torneio(),c=CATS[t.cat],dorme=c.grupos&&c.dias[t.fase+1]>t.dia;avancaFase();if(!especT)grava();
+ if(!dorme)return telaTorneio();t.dia=c.dias[t.fase];if(!especT)grava();
+ painel(`<div style="font-size:60px">🌙 ➜ ☀️</div><h2>Dia ${t.dia}</h2><p>Você dormiu no hotel.</p>`,[['Levantar',()=>especT||t.fora?telaTorneio():viagem(),true]])}
+
+// ----- luta do torneio -----
+const PELES=[0xc68642,0x8d5524,0xf1c27d,0xe0ac69];
+function lutaTorneio(){const t=torneio(),c=CATS[t.cat],m=minhaLuta(t),i=t.j[m.a].eu?m.b:m.a,op=t.j[i];
+ fecharPainel();const r=c.grupos?7:Math.max(0,Math.min(9,save.faixa+c.d));duelar(r,true);emLutaT=true;
+ Object.assign(duel,{tor:true,meu:c.meu,cpu:c.cpu,trava:false,imp:!!c.grupos&&save.faixa<=5});
+ st[1].n=op.n;viste(bon[1],0x222222,i%2?0x1f4fa8:0xf2f2f2,PELES[i%4],BELTS[c.grupos?Math.max(6,save.faixa):r][1]);
+ if(c.flag){bandeira(bon[0],t.j[0].c);bandeira(bon[1],op.c)}hud();titulo(c.fases[t.fase])}
+const _tnT=tenta;tenta=(q,m,tm)=>{if(!q&&duel&&duel.tor&&duel.imp&&!pausa){st[0].f-=m.custo;titulo(m.n);hud();botoes();setTimeout(()=>{titulo('Defendeu!');passa(0)},600);return}_tnT(q,m,tm)};
+function fechaLuta(g){const t=torneio(),m=minhaLuta(t);emLutaT=false;const eu=t.j[m.a].eu?m.a:m.b;decide(t,m,g?eu:eu==m.a?m.b:m.a);grava()}
+const _fhT=fimHist;fimHist=g=>{if(!duel||!duel.tor)return _fhT(g);vivo=false;registra(g);duel=null;fechaLuta(g);
+ menu(g?'Vitória no torneio!':'Derrota no torneio.',[['Continuar',telaTorneio]])};
+
+// ----- fim do torneio -----
+function encerraTorneio(){semBandeiras();fecharPainel();
+ if(especT){especT=null;return dojo()}
+ const t=save.torneio,c=CATS[t.cat],campeao=t.fim!==null&&t.j[t.fim].eu;
+ if(campeao){save.dinheiro=(save.dinheiro||0)+c.premio}
+ delete save.torneio;let n=save.diasCarreira+(c.grupos?t.dia:1);const base=new Date(save.dataInicio+'Z');
+ const sem=k=>(base.getUTCDay()+k+6)%7;while(![0,2,4].includes(sem(n)))n++;
+ Object.assign(save,{diasCarreira:n,horaJogo:6*60+30,cansado:false,aulaAtiva:false,etapaAula:0,lutasDoDia:0});grava();
+ px=-9;pz=1.8;rumo=0;cidadeVai();
+ if(campeao)painel(`<div style="font-size:60px">🏆</div><h2>CAMPEÃO!</h2><p>Você ganhou ${c.premio} moedas.</p>`,[['Continuar',fecharPainel,true]])}
+
+// ----- assistir uma luta -----
+function assistir(l){const t=torneio(),c=CATS[t.cat];fecharPainel();cenario('assistir');const w=sorteia(t,l),iv=w==l.a?0:1;
+ [l.a,l.b].forEach((i,k)=>{viste(bon[k],0x222222,k?0x1f4fa8:0xf2f2f2,PELES[i%4],0x111111);bon[k].g.visible=true;if(c.flag)bandeira(bon[k],t.j[i].c)});
+ const alt=()=>Math.random()*2|0,fim=['armlock','triangulo','mataleao','kimura'][Math.random()*4|0];
+ const passos=[['Em pé',POS.pe,0],['Queda',POS.lado,alt()],['Guarda',POS.guarda,alt()],['Montada',POS.montada,iv],['Costas',POS.costas,iv],['Finalização!',SUB[fim],iv]];
+ assiste={k:0,passos,t:performance.now()};
+ const nomes=`${t.j[l.a].n} (kimono branco) × ${t.j[l.b].n} (kimono azul)`;
+ const acaba=()=>{if(!assiste||assiste.feito)return;assiste.feito=true;assiste.k=passos.length-1;decide(t,l,w);if(!especT)grava();
+  menu(`Venceu: ${t.j[w].n}!`,[['Voltar ao torneio',()=>{assiste=null;semBandeiras();telaTorneio()}]])};
+ const passo=()=>{if(!assiste||assiste.passos!==passos||assiste.feito)return;menu(`${nomes}\n${passos[assiste.k][0]}`,[['Pular para o resultado',acaba]]);
+  setTimeout(()=>{if(!assiste||assiste.passos!==passos||assiste.feito)return;if(++assiste.k>=passos.length)return acaba();passo()},2200)};passo()}
+
+// ----- cidade do hotel -----
+const cidade2=new THREE.Group();S.add(cidade2);cidade2.visible=false;
+const bl=(w,h,d,cor,x,y,z)=>malha(new THREE.BoxGeometry(w,h,d),mat(cor),x,y,z,cidade2);
+bl(130,.1,34,0x6f9a6a,0,-.12,0);bl(130,.1,6,0x4a505a,0,-.08,0);bl(130,.1,2,0xb9bcc2,0,-.06,4);bl(130,.1,2,0xb9bcc2,0,-.06,-4);
+for(let x=-60;x<=60;x+=4)bl(1.6,.11,.14,0xf2f2f2,x,-.07,0);
+for(let x=-40,i=0;x<=36;x+=6,i++)[-10,10].forEach((z,k)=>{const h=3+((i*7+k*3)%5)*1.2,cor=[0xc9d8e8,0xe8d5a8,0xd6e3b0,0xe8b4a0,0x9fb3c8][(i+k)%5];bl(4,h,4,cor,x,h/2,z);for(let y=1;y<h-.6;y+=1.2)bl(3.2,.5,.06,0x35507a,x,y,z-Math.sign(z)*2.02)});
+// hotel grande
+bl(8,11,9,0xf3ead2,-52,5.5,-3);for(let y=2.2;y<10.5;y+=1.4)for(let z=-6.2;z<=.5;z+=1.6)bl(.08,.8,.9,0x3f6f9f,-47.96,y,z);
+bl(8.4,.5,9.4,0x8c1f28,-52,11.2,-3);bl(1.6,.14,3.4,0x8c1f28,-47.2,2,-3);bl(.1,1.7,1.8,0x222222,-47.95,.85,-3);
+function letreiro(txt,x,y,z){const cv=document.createElement('canvas');cv.width=512;cv.height=96;const g=cv.getContext('2d');g.fillStyle='#10233b';g.fillRect(0,0,512,96);g.fillStyle='#f2b632';g.font='900 56px system-ui';g.textAlign='center';g.fillText(txt,256,68,496);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(6,1.12),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=x<0?Math.PI/2:-Math.PI/2;cidade2.add(m)}
+letreiro('HOTEL',-47.8,11,-3);
+// ginásio do torneio
+bl(9,5,12,0xd9dde4,52,2.5,0);bl(9.6,.7,12.6,0x1f4fa8,52,5.3,0);bl(.1,2.6,3.4,0x222222,47.45,1.3,0);bl(.3,3.2,.4,0xf2b632,47.3,1.6,-2);bl(.3,3.2,.4,0xf2b632,47.3,1.6,2);
+letreiro('ARENA DE JIU-JITSU',47.3,4.1,0);
+let vx=-45,vz=-3,vr=0,vp=0;
+function viagem(){fecharPainel();cenario('viagem');vx=-45;vz=-3;vr=0;meu();if(CATS[save.torneio.cat].flag)bandeira(bon[0],save.torneio.j[0].c);
+ bon[0].g.visible=true;bon[0].g.scale.setScalar(.7);$('baixo').innerHTML='<button>Lobby</button>';$('baixo').classList.add('storyControls');$('baixo').firstChild.onclick=lobby;
+ titulo('Vá do hotel até a arena, no fim da avenida')}
+function andaViagem(dt){const anda=-dz,v=shift||corre?5.5:2.6;vr-=dx*dt*2.4;const fx=Math.cos(vr),fz=-Math.sin(vr);
+ if(anda){vx=Math.max(-46.5,Math.min(48,vx+fx*anda*dt*v));vz=Math.max(-6.5,Math.min(6.5,vz+fz*anda*dt*v));vp+=anda*dt*(v>3?22:16)}
+ bon[0].g.rotation.y=vr;bon[0].g.position.set(vx,0,vz);bon[0].desenha(anda?andar(vp):emPe());
+ if(vx>46.3&&Math.abs(vz)<2){aperta.clear();dx=dz=0;semBandeiras();telaTorneio()}
+ return[V(vx-fx*4.6,2.8,vz-fz*4.6),V(vx+fx,.95,vz+fz)]}
+const _cnT=cenario;cenario=m=>{if(m!='assistir')assiste=null;_cnT(m);semBandeiras();cidade2.visible=m=='viagem';if(m=='viagem'){arena.forEach(o=>o.visible=false);S.background.set(0x8ecbf0)}$('baixo').classList.remove('dojoPanel','storyControls')};
+
+// ----- academia: pedir e acompanhar torneios -----
+function pedirTorneio(){if(save.busca)return menu('O mestre já está procurando um torneio para você.',[['Voltar',dojo]]);
+ menu('Mestre Nando: Qual torneio você quer que eu procure?',[...Object.entries(CATS).map(([id,c])=>[`${c.n} · ${c.premio} moedas`,()=>{save.busca={cat:id,dia:save.diasCarreira};grava();
+  fala(['Mestre Nando: Vou procurar. Se eu encontrar, te chamo no próximo dia, depois do treino.'],dojo)}]),['Voltar',dojo]])}
+function acompanhar(){menu('Qual torneio você quer acompanhar?',[...Object.entries(CATS).map(([id,c])=>[c.n,()=>{especT=novoTorneio(id,true);telaTorneio()}]),['Voltar',dojo]])}
+const _djT=dojo;dojo=()=>{if(emLutaT&&save.torneio){fechaLuta(false);return telaTorneio()}
+ if(save.torneio)return telaTorneio();especT=null;fecharPainel();_djT();
+ const f=$('baixo').querySelector('.fila');if(modo!='dojo'||!f||!save.hist||!$('baixo').textContent.includes('Vitórias'))return;$('baixo').classList.add('dojoPanel');
+ [['🏆 Pedir torneio ao mestre',pedirTorneio],['👀 Acompanhar torneio',acompanhar]].forEach(([n,fn])=>{const b=document.createElement('button');b.textContent=n;b.onclick=fn;f.append(b)})};
+const _cvT=cidadeVai;cidadeVai=()=>{if(save.torneio){especT=null;const t=save.torneio;return CATS[t.cat].grupos&&!t.fora&&minhaLuta(t)?viagem():telaTorneio()}fecharPainel();_cvT()};
+
+try{if(sessionStorage.getItem('fb_direto')){sessionStorage.removeItem('fb_direto');const x=setInterval(()=>{const b=$('comecar');if(!b.disabled){clearInterval(x);b.click()}},50)}}catch(e){}
+const _lbT=lobby;lobby=()=>{if(emLutaT&&save.torneio)fechaLuta(false);especT=null;fecharPainel();_lbT()};
+</script>
+<script>
+const corteAtual=()=>corteDe(save.corte);
+// ===== V23: fim do treino, cena do mestre, barbearia, cortes e nome =====
+// o mestre chama você pelo nome
+const comNome=l=>{let usou=false;return l.map(x=>{x=x.replace(/^(Professor |Mestre )?Nando:/,'Mestre:');
+ if(!usou&&save.nome&&x.startsWith('Mestre:')){usou=true;x=x.replace('Mestre:',()=>`Mestre: ${save.nome}!`)}return x})};
+const _falaN=fala;fala=(l,f,i)=>_falaN(i?l:comNome(l),f,i);
+const _menuN=menu;menu=(t,o)=>_menuN(String(t).replace(/^(Professor |Mestre )?Nando:/,'Mestre:'),o);
+
+const semana=()=>Math.floor((save.diasCarreira||0)/7);
+function irCasa(){px=8;pz=-1.45;rumo=Math.atan2(-3.25,-17);cameraTarget=cameraYaw=0;aperta.clear();dx=dz=0;cidadeVai()}
+function telaFim(msg){menu(msg,[['Voltar à academia',dojo],['Ir para casa',irCasa]])}
+function fimDoDia(msg){save.cansado=true;save.aulaAtiva=false;save.horaJogo=21*60;grava();
+ if(save.busca&&(save.diasCarreira||0)>save.busca.dia)return menu(msg,[['Continuar',cenaMestre]]);telaFim(msg)}
+function cenaMestre(){const b=save.busca,c=CATS[b.cat];cenario('dojo');hist=true;meu();bon[0].g.visible=true;bon[0].g.position.set(-.6,0,.5);
+ const m=npc(1);viste(m,0x222222,0x222228,0x8d5524,'#111');m.g.visible=true;m.g.position.set(3,0,.5);m.g.rotation.y=Math.PI;
+ const anda=setInterval(()=>{if(modo!='dojo'||m.g.position.x<=.6)return clearInterval(anda);m.g.position.x-=.07},40);
+ delete save.busca;
+ if(Math.random()>=.5){save.semTorneio=semana()+1;grava();
+  return fala(['Mestre: Procurei, mas não tem nenhum torneio. Vamos tentar na próxima semana.'],()=>telaFim('Treino do dia concluído!'))}
+ grava();fala(['Mestre: Encontrei um torneio para você.'],()=>menu(`Torneio ${c.n}. Prêmio: ${c.premio} moedas.${c.grupos&&save.faixa<=5?'\nAviso: da faixa branca até a azul é impossível vencer este torneio.':''}`,
+  [['Participar',()=>{especT=null;save.torneio=novoTorneio(b.cat);grava();c.grupos?viagem():telaTorneio()}],['Agora não',()=>telaFim('Treino do dia concluído!')]]))}
+const _pedir=pedirTorneio;pedirTorneio=()=>{if((save.semTorneio||0)>semana())return menu('Mestre: Não tem nenhum torneio por agora. Vamos ver de novo na próxima semana.',[['Voltar',dojo]]);_pedir()};
+
+// ver os treinos dos colegas
+function verTreinos(){const nomes=ALU.map(a=>a[0]).sort(()=>Math.random()-.5);
+ menu('Qual treino você quer ver?',[...[0,2,4].map(i=>[`${nomes[i]} × ${nomes[i+1]}`,()=>mostraTreino(nomes[i],nomes[i+1])]),['Voltar',dojo]])}
+function mostraTreino(a,b){cenario('assistir');[a,b].forEach((n,k)=>{const x=ALU.find(v=>v[0]==n);viste(bon[k],0x222222,x[1],x[2],0x111111);bon[k].g.visible=true});
+ const alt=()=>Math.random()*2|0,q=alt();
+ const passos=[['Em pé',POS.pe,0],['Queda',POS.lado,alt()],['Guarda',POS.guarda,alt()],['Montada',POS.montada,q],['Costas',POS.costas,q],['Finalização!',SUB.mataleao,q]];
+ const eu_=assiste={k:0,passos};
+ const passo=()=>{if(assiste!==eu_)return;const fim=eu_.k==passos.length-1;
+  menu(`${a} × ${b}\n${fim?'Venceu: '+[a,b][q]+'!':passos[eu_.k][0]}`,[[fim?'Voltar à academia':'Sair',dojo]]);
+  if(!fim)setTimeout(()=>{if(assiste===eu_){eu_.k++;passo()}},2200)};passo()}
+const _djV=dojo;dojo=()=>{_djV();const f=$('baixo').querySelector('.fila');if(modo!='dojo'||!f||!f.textContent.includes('Caminho da Faixa Preta'))return;
+ const x=document.createElement('button');x.textContent='👥 Ver treinos dos colegas';x.onclick=verTreinos;f.append(x);
+ if(save.cansado)f.querySelectorAll('button').forEach(k=>{if(/Treinar com|Exame/.test(k.textContent))k.disabled=true})};
+
+// barbearia: único lugar (além do começo da carreira) para mudar cabelo e barba
+function barbearia(){cenario('barba');meu();bon[0].g.visible=true;const b=$('baixo');b.innerHTML='<p>Barbearia: escolha o seu corte.</p><div class="fila"></div><div class="fila"></div>';
+ const [f1,f2]=b.querySelectorAll('.fila');const bt=(f,t,sel,fn)=>{const x=document.createElement('button');x.textContent=t;if(sel)x.className='sel';x.onclick=fn;f.append(x)};
+ const troca=fn=>()=>{fn();grava();barbearia()};
+ CORTES.forEach(([id,n])=>bt(f1,n,corteAtual()==id,troca(()=>save.corte=id)));
+ const cor=document.createElement('input');cor.type='color';cor.value=save.cab;cor.title='Cor do cabelo';cor.oninput=()=>{save.cab=cor.value;meu();bon[0].g.visible=true;grava()};f2.append(cor);
+ bt(f2,'Bigode',save.bigode,troca(()=>save.bigode=!save.bigode));bt(f2,'Barba',save.barba,troca(()=>save.barba=!save.barba));
+ bt(f2,'Pronto',false,()=>{px=-9;pz=-2.6;rumo=-Math.PI/2;cidadeVai()});f2.lastChild.className='go'}
+(()=>{const x=-9,z=-5,fr=z+1.03;bloco(2.6,2,2,0xe9eef5,x,1,z);bloco(2.85,.3,2.2,0x1f4fa8,x,2.1,z);bloco(.65,1.2,.08,0x222222,x,.6,fr);
+ [-.82,.82].forEach(d=>bloco(.6,.7,.07,0x75b7d8,x+d,1.05,fr));for(let i=0;i<8;i++)bloco(.14,.12,.14,[0xd52b1e,0xf4f4f4,0x1f4fa8][i%3],x+1.42,.55+i*.12,fr);
+ bloco(.9,.1,2.6,0xb9bcc2,x,-.068,z+2.4);
+ const cv=document.createElement('canvas');cv.width=512;cv.height=96;const g=cv.getContext('2d');g.fillStyle='#10233b';g.fillRect(0,0,512,96);g.fillStyle='#f2b632';g.font='900 60px system-ui';g.textAlign='center';g.fillText('BARBEARIA',256,70,490);
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.43),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));p.position.set(x,1.65,fr+.03);cidade.add(p);CASAS.push([x,z])})();
+let naBarba=true;
+setInterval(()=>{if(modo!='cidade'){naBarba=true;return}const perto=Math.hypot(px+9,pz+3.4)<.85;
+ if(perto&&!naBarba&&!$('baixo').querySelector('p')){aperta.clear();dx=dz=0;barbearia()}naBarba=perto},200);
+</script>
+<style>.conta{display:grid;gap:8px;width:min(340px,100%)}.conta input{font:16px system-ui;padding:12px;border-radius:8px;border:2px solid #35507a;-webkit-user-select:text;user-select:text}</style>
+<style>
+/* V27: academia */
+#baixo.dojoPanel{background:linear-gradient(180deg,#13294af2,#0a1629f5);border:1px solid #f2b63255;border-top:4px solid var(--accent);border-radius:18px;padding:12px;box-shadow:0 14px 40px #0009}
+#baixo.dojoPanel>p{background:none;border:0;box-shadow:none;font:800 17px system-ui;color:var(--accent);padding:2px}
+#baixo.dojoPanel .fila button{background:linear-gradient(180deg,#27466f,#172c4c);border:1px solid #6d8fc455;border-bottom:4px solid #0a1629;border-radius:12px}
+#baixo.dojoPanel .fila button:not(:disabled):hover{background:linear-gradient(180deg,#f7c654,#d99a1b);color:#14213d}
+/* barbearia */
+#baixo.barbaria{left:auto;right:16px;bottom:50%;transform:translateY(50%);width:min(340px,44vw);max-height:80vh;overflow:auto;background:#fdf6e8;color:#14213d;border-radius:18px;padding:0 12px 14px;box-shadow:0 14px 40px #0009}
+#baixo.barbaria::before{content:"";align-self:stretch;flex:none;margin:0 -12px;height:14px;background:repeating-linear-gradient(115deg,#c62828 0 14px,#fff 14px 28px,#1f4fa8 28px 42px,#fff 42px 56px)}
+#baixo.barbaria p{background:none;border:0;box-shadow:none;margin:4px 0;font:900 18px Georgia,serif;text-align:center}
+#baixo.barbaria .fila{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-self:stretch}
+#baixo.barbaria button{background:#fff;color:#14213d;border:2px solid #d8c9a8}
+#baixo.barbaria button.sel{background:#14213d;color:#f2b632;border-color:#f2b632}
+#baixo.barbaria button.go{grid-column:1/-1;background:#c62828;border-color:#c62828;color:#fff}
+#baixo.barbaria input[type=color]{width:100%;height:100%;min-height:40px}
+@media(max-width:620px){#baixo.barbaria{left:0;right:0;bottom:0;transform:none;width:auto;max-height:52vh;border-radius:18px 18px 0 0}#baixo.barbaria .fila{grid-template-columns:repeat(3,1fr)}}
+/* chave e pódio */
+.chave{display:flex;gap:6px;margin:10px 0}.chave>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-around;gap:6px}
+.chave h4{margin:0;color:var(--accent)}.jogo{background:#172c4c;border:1px solid #35507a;border-radius:10px;overflow:hidden;font-size:13px}
+.jogo div{padding:6px 4px;overflow-wrap:anywhere}.jogo div+div{border-top:1px solid #35507a}.jogo .v{background:#24583a;font-weight:800}
+.podio{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:18px 0}.podio>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.podio b{display:block;border-radius:10px 10px 0 0;font-size:34px;padding-top:8px;margin-top:6px;color:#14213d}
+</style>
+<script>
+const _cn27=cenario;cenario=m=>{_cn27(m);$('baixo').classList.remove('barbaria')};
+const _bb27=barbearia;barbearia=()=>{_bb27();$('baixo').classList.add('barbaria')};
+// cada jogo: [nomeA, nomeB, vencedor (0, 1 ou null)]
+function chaveHTML(fases,de){return`<div class="chave">${['Quartas','Semifinal','Final'].map((n,i)=>i<de?'':`<div><h4>${n}</h4>${(fases[i]||Array(4>>i).fill(['?','?',null])).map(([a,b,w])=>`<div class="jogo"><div class="${w===0?'v':''}">${a}</div><div class="${w===1?'v':''}">${b}</div></div>`).join('')}</div>`).join('')}</div>`}
+function podio(um,dois,tres,extra,fim){const d=(n,pos,alt,cor,m)=>`<div>${m}<br>${n}<b style="height:${alt}px;background:${cor}">${pos}º</b></div>`;
+ painel(`<h2>🏆 Pódio</h2><div class="podio">${d(dois,2,80,'#cfd6df','🥈')}${d(um,1,120,'#f2b632','🥇')}${d(tres,3,56,'#cd7f42','🥉')}</div>${extra}`,[['Continuar',fim,true]])}
+
+// torneios pedidos ao mestre
+const guardaChave=t=>{if(t.lutas.length<=4)(t.chave=t.chave||{})[t.lutas.length]=t.lutas};
+const _av27=avancaFase;avancaFase=()=>{guardaChave(torneio());_av27();guardaChave(torneio())};
+const _tt27=telaTorneio;telaTorneio=()=>{_tt27();const t=torneio();guardaChave(t);
+ const f=[4,2,1].map(n=>t.chave?.[n]?.map(l=>[rot(t,l.a),rot(t,l.b),l.w===null?null:l.w===l.a?0:1]));
+ $('tor').querySelector('.fila').insertAdjacentHTML('beforebegin',chaveHTML(f,CATS[t.cat].fases.length<3?1:0))};
+const _en27=encerraTorneio;encerraTorneio=()=>{const t=torneio();
+ for(let i=0;i<12&&t.fim===null;i++)avancaFase();
+ const fi=t.chave?.[1]?.[0],sf=t.chave?.[2];if(t.fim===null||!fi||!sf)return _en27();
+ const perdeu=l=>rot(t,l.w===l.a?l.b:l.a);
+ podio(rot(t,t.fim),perdeu(fi),sf.map(perdeu).join('<br>'),'',_en27)};
+</script>
+<script>
+const CABELO_NOME={'Tuca':'black','Lia':'longo','Nina':'coque','Davi':'topete','Bruno':'raspado','Ana':'dreads','Instrutor Léo':'moicano','Professora Rê (marrom)':'longo','Mestre Nando':'social','Grão-Mestre Ari':'raspado','Rafa':'americano','Mika':'coque','João':'volumoso','Luna':'longo','Pedro':'social','Breno':'black','Sofia':'dreads'};
+const cabeloDe=n=>CABELO_NOME[n]||VARIADOS[[...n].reduce((t,c)=>t+c.charCodeAt(0),0)%VARIADOS.length];
+const _lutaCab=luta;luta=(n,h,cor)=>{_lutaCab(n,h,cor);bon[1].corte=cabeloDe(n);bon[1].bigode=bon[1].barba=false};
+const _ltCab=lutaTorneio;lutaTorneio=()=>{_ltCab();bon[1].corte=cabeloDe(st[1].n)};
+povo.forEach((m,i)=>m.b.corte=cabeloDe(NOMES_RUA[i]));
+</script>
+<script>
+// o adversário usa o repertório dele (não só o que você desbloqueou) e ataca quando pode finalizar
+const _opRival=opcoes;opcoes=q=>q?M[pos=='pe'?'pe':pos+(topo==q?1:0)]:_opRival(q);
+function escolheRival(l){const r=duel?duel.r:1,subs=l.filter(m=>m.sub),mata=subs.find(m=>m.n=='Mata-leão');
+ if(mata&&Math.random()<(r>=5?1:r>=3?.8:.55))return mata;
+ if(subs.length&&Math.random()<(r>=5?.75:r>=3?.55:.3))return subs[Math.random()*subs.length|0];
+ const resto=l.filter(m=>!m.sub&&!(r>=5&&m.n=='Soltar e levantar'));const u=resto.length?resto:l;return u[Math.random()*u.length|0]}
+// 10 pontos encerram a luta
+const META=10;
+const _paMeta=passa;passa=q=>{if(!vivo||st[q].pts<META)return _paMeta(q);const g=q==0;
+ if(hist)return fimHist(g);
+ if(duel){registra(g);grava();duel=null}vivo=false;const b=$('baixo');b.innerHTML=`<h1>${st[q].n} venceu por ${st[q].pts} pontos!</h1><button class="go">Voltar ao lobby</button>`;
+ b.querySelector('button').onclick=()=>{b.innerHTML='';$('hud').hidden=true;$('lobby').hidden=false}};
+</script>
+<style>
+/* V31: celular */
+@media(pointer:coarse){
+ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+ input{-webkit-user-select:text;user-select:text}
+ #baixo{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ #baixo .fila button.trancado{display:none}
+ #baixo .fila button{min-height:48px}
+ #baixo .barra~button.go{width:min(440px,92vw);height:96px;font-size:30px;touch-action:none}
+ #baixo.dojoPanel{max-height:56vh;overflow-y:auto}
+}
+@media(max-width:620px) and (orientation:portrait){
+ #baixo.barbaria{max-height:none;overflow:visible;gap:5px}
+ #baixo.barbaria>*{flex:none}
+ #baixo.barbaria .fila{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #baixo.barbaria .fila button{min-height:40px;font-size:12px;padding:4px}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ #baixo.dojoPanel{max-height:66vh;bottom:4px;gap:5px}
+ #baixo.dojoPanel>p{font-size:13px}
+ #baixo.dojoPanel .fila{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #baixo.dojoPanel .fila button{min-height:40px;font-size:12px;padding:5px}
+ #baixo .barra~button.go{height:72px}
+ #baixo.barbaria{max-height:92vh;width:min(380px,50vw)}
+}
+</style>
+<script>
+const _bt31=botoes;botoes=()=>{_bt31();$('baixo').querySelectorAll('button').forEach(b=>b.classList.toggle('trancado',b.textContent.startsWith('🔒')))};
+</script>
+<script>
+// ===== AMIZADES (v35) =====
+let amigos=[],ouvindo=null,pararAm=null,nomePub=null;
+const meuNome=()=>(quem.displayName||quem.email.split('@')[0]).slice(0,40);
+const chaveNome=n=>n.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const pedidos=()=>quem?amigos.filter(a=>a.status=='pendente'&&a.para==quem.uid):[];
+const el=(tag,txt,pai,clic)=>{const x=document.createElement(tag);x.textContent=txt;if(clic)x.onclick=clic;pai.append(x);return x};
+const falhou=e=>{console.error('Amizades:',e);alert('Não deu certo. Confira a internet e as regras do Firebase.')};
+const aceita=a=>db.collection('amizades').doc(a.id).update({status:'aceito'}).catch(falhou);
+const apaga=a=>db.collection('amizades').doc(a.id).delete().catch(falhou);
+function selo(){const b=$('btAmizades');if(!b)return;const n=pedidos().length;b.textContent='Amizades';if(n){const s=el('sup',n,b);s.style.cssText='background:#e53935;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px'}}
+function aviso_pedido(a){const d=el('div','',document.body);d.id='am_'+a.id;
+ d.style.cssText='position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;background:#0d1b2e;color:#fff;border:1px solid #fff5;border-radius:10px;padding:10px;max-width:240px';
+ el('div',a.deNome+' mandou pedido de amizade',d);el('button','Add',d,()=>{aceita(a);d.remove()});el('button','Depois',d,()=>d.remove());setTimeout(()=>d.remove(),12000)}
+function listaAm(){const c=$('listaAm');if(!c)return;c.innerHTML='';
+ const linha=(t,...bts)=>{const p=el('p',t+' ',c);bts.forEach(([r,f])=>el('button',r,p,f))};
+ el('h3','Pedidos',c);const ped=pedidos();if(!ped.length)el('p','Nenhum pedido.',c);
+ ped.forEach(a=>linha(a.deNome,['Add',()=>aceita(a)],['Recusar',()=>apaga(a)]));
+ el('h3','Amigos',c);const am=amigos.filter(a=>a.status=='aceito');if(!am.length)el('p','Você ainda não tem amigos.',c);
+ am.forEach(a=>linha(a.de==quem.uid?a.paraNome:a.deNome,['Remover',()=>apaga(a)]))}
+async function pede(nome,msg){const k=chaveNome(nome);if(!k)return msg('Digite o nome do player.');msg('Procurando...');
+ try{const r=await db.collection('perfis').where('busca','==',k).limit(10).get();
+  const achados=r.docs.filter(d=>d.id!==quem.uid);if(!achados.length)return msg('Nenhum player com esse nome.');
+  if(achados.length>1)return msg('Há mais de um player com esse nome. Peça para ele escolher um nome diferente em Conta.');
+  const p=achados[0],ja=amigos.find(a=>a.uids.includes(p.id));
+  if(ja)return msg(ja.status=='aceito'?'Vocês já são amigos.':ja.de==quem.uid?'Pedido já enviado.':'Ele já te mandou um pedido. Veja em Pedidos.');
+  const par=[quem.uid,p.id].sort();
+  await db.collection('amizades').doc(par.join('_')).set({de:quem.uid,para:p.id,uids:[quem.uid,p.id],deNome:meuNome(),paraNome:p.data().nome,status:'pendente'});
+  msg('Pedido enviado para '+p.data().nome+'.')}catch(e){console.error('Amizades:',e);msg('Não deu certo. Confira a internet e as regras do Firebase.')}}
+function telaAmizades(){const e=$('lobby');e.innerHTML='<h2>Amizades</h2><div class="conta"></div>';const c=e.lastChild;
+ if(!quem){el('p','Entre na sua conta para adicionar amigos.',c);el('button','Entrar',c,()=>telaConta());el('button','Voltar',c,lobby);return}
+ el('p','Seu nome: '+meuNome(),c);const i=el('input','',c);i.placeholder='Nome do player';i.maxLength=40;
+ let s;el('button','Adicionar amizade',c,()=>pede(i.value,t=>s.textContent=t));s=el('p','',c);
+ el('div','',c).id='listaAm';el('button','Voltar',c,lobby);listaAm()}
+function botaoAm(){const f=$('lobby').querySelector('.fila');if(modo!='lobby'||!f||$('btAmizades')||!f.textContent.includes('Modo carreira'))return;el('button','',f,telaAmizades).id='btAmizades';selo()}
+const _lbAm=lobby;lobby=()=>{_lbAm();botaoAm()};
+setInterval(()=>{botaoAm();const uid=quem&&db?quem.uid:null;
+ if(uid&&nomePub!==uid+meuNome()){nomePub=uid+meuNome();db.collection('perfis').doc(uid).set({nome:meuNome(),busca:chaveNome(meuNome())}).catch(e=>{console.error('Perfil:',e);nomePub=null})}
+ if(uid===ouvindo)return;if(pararAm)pararAm();ouvindo=uid;pararAm=null;amigos=[];if(!uid){nomePub=null;selo();return}
+ let primeira=true;
+ pararAm=db.collection('amizades').where('uids','array-contains',uid).onSnapshot(r=>{
+  amigos=r.docs.map(d=>({id:d.id,...d.data()}));
+  if(!primeira)r.docChanges().forEach(m=>{const a={id:m.doc.id,...m.doc.data()};if(m.type=='added'&&a.status=='pendente'&&a.para==uid)aviso_pedido(a)});
+  if(!r.metadata.fromCache)primeira=false;
+  selo();listaAm()},e=>console.error('Amizades:',e))},1000);
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.error(e));</script>
+</body></html>
